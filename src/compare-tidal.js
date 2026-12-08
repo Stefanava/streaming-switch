@@ -21,5 +21,6 @@ const report = await compareLibrary(library, tidal, {
   },
 });
 report.library = { liked: library.liked.length, playlists: library.playlists.map((p) => ({ name: p.name, owned: p.owned, count: p.tracks.length })) };
-await writeFile(Number.isFinite(limit) ? 'data/results-test.json' : 'data/results.json', JSON.stringify(report, null, 2));
-console.log(`\nSaved data/results.json:`, report.counts);
+const out = Number.isFinite(limit) ? 'data/results-test.json' : 'data/results.json';
+await writeFile(out, JSON.stringify(report, null, 2));
+console.log(`\nSaved ${out}:`, report.counts);
