@@ -1,0 +1,322 @@
+{
+  "comparedAt": "2026-12-08T19:16:31.220Z",
+  "target": "tidal",
+  "total": 15,
+  "counts": {
+    "exact": 1,
+    "likely": 6,
+    "needs_review": 7,
+    "missing": 1
+  },
+  "results": [
+    {
+      "key": "Dreams|Fleetwood Mac",
+      "title": "Dreams",
+      "artists": [
+        "Fleetwood Mac"
+      ],
+      "in": [
+        "Liked songs",
+        "Chill"
+      ],
+      "grade": "likely",
+      "reason": "Same title, artist and length",
+      "candidate": {
+        "title": "Dreams - 2004 Remaster",
+        "artists": [
+          "Fleetwood Mac"
+        ],
+        "durationMs": 258000
+      }
+    },
+    {
+      "key": "Creep|Radiohead",
+      "title": "Creep",
+      "artists": [
+        "Radiohead"
+      ],
+      "in": [
+        "Liked songs",
+        "Chill"
+      ],
+      "grade": "needs_review",
+      "reason": "Different version (original vs live)",
+      "candidate": {
+        "title": "Creep - Live",
+        "artists": [
+          "Radiohead"
+        ],
+        "durationMs": 252000
+      }
+    },
+    {
+      "key": "Losing My Religion|R.E.M.",
+      "title": "Losing My Religion",
+      "artists": [
+        "R.E.M."
+      ],
+      "in": [
+        "Liked songs",
+        "Chill"
+      ],
+      "grade": "needs_review",
+      "reason": "Different version (original vs live)",
+      "candidate": {
+        "title": "Losing My Religion (Live at Glastonbury)",
+        "artists": [
+          "R.E.M."
+        ],
+        "durationMs": 280000
+      }
+    },
+    {
+      "key": "Hurt|Nine Inch Nails",
+      "title": "Hurt",
+      "artists": [
+        "Nine Inch Nails"
+      ],
+      "in": [
+        "Liked songs",
+        "Chill"
+      ],
+      "grade": "likely",
+      "reason": "Same title, artist and length",
+      "candidate": {
+        "title": "Hurt",
+        "artists": [
+          "Nine Inch Nails"
+        ],
+        "durationMs": 373000
+      }
+    },
+    {
+      "key": "Hurt|Johnny Cash",
+      "title": "Hurt",
+      "artists": [
+        "Johnny Cash"
+      ],
+      "in": [
+        "Liked songs"
+      ],
+      "grade": "missing",
+      "reason": "Not found",
+      "candidate": null
+    },
+    {
+      "key": "Bitter Sweet Symphony|The Verve",
+      "title": "Bitter Sweet Symphony",
+      "artists": [
+        "The Verve"
+      ],
+      "in": [
+        "Liked songs",
+        "Road trip"
+      ],
+      "grade": "needs_review",
+      "reason": "Different version (original vs edit)",
+      "candidate": {
+        "title": "Bitter Sweet Symphony - Radio Edit",
+        "artists": [
+          "The Verve"
+        ],
+        "durationMs": 278000
+      }
+    },
+    {
+      "key": "Midnight City|M83",
+      "title": "Midnight City",
+      "artists": [
+        "M83"
+      ],
+      "in": [
+        "Liked songs",
+        "Road trip"
+      ],
+      "grade": "needs_review",
+      "reason": "Different version (original vs remix)",
+      "candidate": {
+        "title": "Midnight City (Eric Prydz Remix)",
+        "artists": [
+          "M83",
+          "Eric Prydz"
+        ],
+        "durationMs": 400000
+      }
+    },
+    {
+      "key": "Get Lucky (feat. Pharrell Williams & Nile Rodgers)|Daft Punk",
+      "title": "Get Lucky (feat. Pharrell Williams & Nile Rodgers)",
+      "artists": [
+        "Daft Punk"
+      ],
+      "in": [
+        "Liked songs",
+        "Road trip"
+      ],
+      "grade": "likely",
+      "reason": "Same title, artist and length",
+      "candidate": {
+        "title": "Get Lucky",
+        "artists": [
+          "Daft Punk",
+          "Pharrell Williams",
+          "Nile Rodgers"
+        ],
+        "durationMs": 369000
+      }
+    },
+    {
+      "key": "Mr. Brightside|The Killers",
+      "title": "Mr. Brightside",
+      "artists": [
+        "The Killers"
+      ],
+      "in": [
+        "Liked songs",
+        "Road trip"
+      ],
+      "grade": "likely",
+      "reason": "Same title, artist and length",
+      "candidate": {
+        "title": "Mr. Brightside",
+        "artists": [
+          "Killers"
+        ],
+        "durationMs": 222000
+      }
+    },
+    {
+      "key": "Hoppípolla|Sigur Rós",
+      "title": "Hoppípolla",
+      "artists": [
+        "Sigur Rós"
+      ],
+      "in": [
+        "Road trip"
+      ],
+      "grade": "likely",
+      "reason": "Same title, artist and length",
+      "candidate": {
+        "title": "Hoppipolla",
+        "artists": [
+          "Sigur Ros"
+        ],
+        "durationMs": 268000
+      }
+    },
+    {
+      "key": "GBAYE9900001",
+      "title": "Heroes",
+      "artists": [
+        "David Bowie"
+      ],
+      "in": [
+        "Road trip"
+      ],
+      "isrc": "GBAYE9900001",
+      "grade": "exact",
+      "reason": "Same ISRC",
+      "candidate": {
+        "title": "\"Heroes\" - 2017 Remaster",
+        "artists": [
+          "David Bowie"
+        ],
+        "isrc": "GBAYE9900001"
+      }
+    },
+    {
+      "key": "Love Story|Taylor Swift",
+      "title": "Love Story",
+      "artists": [
+        "Taylor Swift"
+      ],
+      "in": [
+        "Road trip"
+      ],
+      "grade": "needs_review",
+      "reason": "Different version (original vs taylor's version,version)",
+      "candidate": {
+        "title": "Love Story (Taylor's Version)",
+        "artists": [
+          "Taylor Swift"
+        ],
+        "durationMs": 235000
+      }
+    },
+    {
+      "key": "Rock & Roll|Led Zeppelin",
+      "title": "Rock & Roll",
+      "artists": [
+        "Led Zeppelin"
+      ],
+      "in": [
+        "Road trip"
+      ],
+      "grade": "likely",
+      "reason": "Same title, artist and length",
+      "candidate": {
+        "title": "Rock and Roll",
+        "artists": [
+          "Led Zeppelin"
+        ],
+        "durationMs": 220000
+      }
+    },
+    {
+      "key": "Wonderwall|Oasis",
+      "title": "Wonderwall",
+      "artists": [
+        "Oasis"
+      ],
+      "in": [
+        "Road trip"
+      ],
+      "grade": "needs_review",
+      "reason": "Different version (original vs acoustic)",
+      "candidate": {
+        "title": "Wonderwall (Acoustic)",
+        "artists": [
+          "Oasis"
+        ],
+        "durationMs": 250000
+      }
+    },
+    {
+      "key": "Shine On You Crazy Diamond|Pink Floyd",
+      "title": "Shine On You Crazy Diamond",
+      "artists": [
+        "Pink Floyd"
+      ],
+      "in": [
+        "Road trip"
+      ],
+      "grade": "needs_review",
+      "reason": "Length differs by 271s",
+      "candidate": {
+        "title": "Shine On You Crazy Diamond",
+        "artists": [
+          "Pink Floyd"
+        ],
+        "durationMs": 540000
+      }
+    }
+  ],
+  "sample": true,
+  "library": {
+    "liked": 9,
+    "playlists": [
+      {
+        "name": "Road trip",
+        "owned": true
+      },
+      {
+        "name": "Chill",
+        "owned": true
+      },
+      {
+        "name": "Today’s Top Hits",
+        "owned": false
+      }
+    ]
+  }
+}

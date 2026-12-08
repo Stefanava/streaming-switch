@@ -2,12 +2,12 @@
 
 ## Summary
 
-- **Runs on:** not deployed yet
-- **Budget:** free tier only
-- **Expected cost:** _fill in_
+- **Runs on:** your machine only. Not deployed.
+- **Budget:** free tier only.
+- **Expected cost:** nothing. Spotify and Tidal developer access are free, and no AI model is called.
 
 ## Notes
 
-- Fly apps are set to stop when idle (`fly.toml`). Fly's Free plan covers $5 of usage a month across the account, then moves to pay-as-you-go without stopping anything. Set a spending alert in the Fly dashboard.
-- Supabase free projects pause after 7 days of low activity.
-- AI model calls are billed per use. Note the model, typical calls per run and rough cost here.
+- Spotify development mode needs a Premium account and allows 5 users, for personal, non-commercial use.
+- If the dashboard is ever published, it's a static page, so it can be hosted for free without Fly. Your library data should not be published with it.
+- Fly config from the template is unused for now.

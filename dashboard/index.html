@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Streaming Switch</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Streaming Switch</h1>
+  <p class="sub">Decide before you move. <span id="source-note"></span></p>
+</header>
+<nav>
+  <a href="#coverage">Coverage</a>
+  <a href="#review">Needs review <span id="review-count" class="pill"></span></a>
+  <a href="#missing">Missing</a>
+  <a href="#platforms">Platforms</a>
+</nav>
+<main>
+  <section id="coverage">
+    <h2>What you'd keep on <span class="target-name">Tidal</span></h2>
+    <div id="summary" class="cards"></div>
+    <div id="bar" class="bar" aria-label="Coverage bar"></div>
+    <h3>By playlist</h3>
+    <table id="by-playlist"><thead><tr><th>Playlist</th><th>Tracks</th><th>Found</th><th>Review</th><th>Missing</th></tr></thead><tbody></tbody></table>
+    <p id="unreadable" class="note"></p>
+  </section>
+
+  <section id="review">
+    <h2>Needs review</h2>
+    <p class="note">Only a different version was found, such as live, a remix or an edit. Accept it if it's close enough for you.</p>
+    <ul id="review-list" class="list"></ul>
+    <button id="export-decisions">Download my decisions</button>
+  </section>
+
+  <section id="missing">
+    <h2>Missing</h2>
+    <ul id="missing-list" class="list"></ul>
+  </section>
+
+  <section id="platforms">
+    <h2>Platforms</h2>
+    <p class="note">Facts only, each with a source and the date it was checked. Weight what matters to you, or switch the ranking off and compare side by side.</p>
+    <label class="toggle"><input type="checkbox" id="ranking-on" checked> Show a ranking based on my weights</label>
+    <div id="weights" class="weights"></div>
+    <div id="platform-table"></div>
+  </section>
+</main>
+<footer><p>Built from <a href="https://github.com/Stefanava/idea-to-prototype">idea-to-prototype</a>. Read-only: nothing is changed on any account.</p></footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -4,11 +4,6 @@ on:
   push:
   pull_request:
   workflow_dispatch:
-    inputs:
-      run_evals:
-        description: Run evals (calls the model, costs money)
-        type: boolean
-        default: false
 
 jobs:
   test:
@@ -20,9 +15,9 @@ jobs:
           node-version: 22
       - run: npm install
       - run: npm test
+      - run: npm run evals
 
-  evals:
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_evals }}
+  e2e:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -30,6 +25,5 @@ jobs:
         with:
           node-version: 22
       - run: npm install
-      - run: npm run evals
-        env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e

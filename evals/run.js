@@ -1,27 +1,16 @@
-// Small eval runner. Fill in runCase() with the real model call, and score() with the check.
-// Run when prompts or model settings change: `npm run evals`. It's manual in CI, because it costs money.
+// Evals for the matcher: hand-labelled tricky cases, scored on whether each lands in the right grade.
+// These cases are illustrative. Replace or add to them with real tricky tracks from the first library run.
+// Run with `npm run evals`. No model is called yet, so this costs nothing.
 import { readFile } from 'node:fs/promises';
+import { gradeCandidate } from '../src/matcher.js';
 
 const cases = JSON.parse(await readFile(new URL('./cases.json', import.meta.url)));
-
-async function runCase(c) {
-  throw new Error('runCase not implemented: call the model with c.input');
-}
-
-function score(c, output) {
-  return output.includes(c.expected);
-}
-
 let passed = 0;
 for (const c of cases) {
-  try {
-    const output = await runCase(c);
-    const ok = score(c, output);
-    passed += ok ? 1 : 0;
-    console.log(`${ok ? 'PASS' : 'FAIL'} ${c.id}`);
-  } catch (err) {
-    console.log(`ERROR ${c.id}: ${err.message}`);
-  }
+  const { grade, reason } = gradeCandidate(c.source, c.candidate);
+  const ok = grade === c.expected;
+  passed += ok ? 1 : 0;
+  console.log(`${ok ? 'PASS' : 'FAIL'} ${c.id}: expected ${c.expected}, got ${grade} (${reason})`);
 }
-console.log(`${passed}/${cases.length} passed`);
+console.log(`\n${passed}/${cases.length} passed`);
 process.exitCode = passed === cases.length ? 0 : 1;

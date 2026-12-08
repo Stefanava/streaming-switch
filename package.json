@@ -6,7 +6,10 @@
   "scripts": {
     "test": "node --test 'tests/unit/**/*.test.js'",
     "test:e2e": "playwright test",
-    "evals": "node evals/run.js"
+    "evals": "node evals/run.js",
+    "export:spotify": "node src/spotify-export.js",
+    "compare:tidal": "node src/compare-tidal.js",
+    "dashboard": "node src/serve.js"
   },
   "devDependencies": {
     "@playwright/test": "^1.49.0"

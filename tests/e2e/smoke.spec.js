@@ -1,7 +1,13 @@
-// One end-to-end check that the prototype loads and its main action works.
+// End-to-end: the dashboard loads results, and reviewing a match updates the counts.
 import { test, expect } from '@playwright/test';
 
-test('prototype loads', async ({ page }) => {
-  await page.goto(process.env.BASE_URL || 'http://localhost:3000');
-  await expect(page).toHaveTitle(/.+/);
+test('dashboard shows coverage and review decisions update it', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#summary .card')).toHaveCount(4);
+  const review = page.locator('#summary .card.needs_review .n');
+  const before = Number(await review.textContent());
+  expect(before).toBeGreaterThan(0);
+  await page.locator('#review-list li').first().getByRole('button', { name: 'Close enough' }).click();
+  await expect(review).toHaveText(String(before - 1));
+  await expect(page.locator('#platform-table tbody tr')).toHaveCount(8);
 });

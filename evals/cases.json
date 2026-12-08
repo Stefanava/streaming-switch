@@ -1,8 +1,17 @@
 [
-  {
-    "id": "example-1",
-    "input": "Replace with a real input",
-    "expected": "What a good answer must contain or do",
-    "why": "The behaviour this case protects"
-  }
+  { "id": "remaster-suffix", "why": "Remasters are the same recording", "source": { "title": "Dreams", "artists": ["Fleetwood Mac"], "durationMs": 257000 }, "candidate": { "title": "Dreams - 2004 Remaster", "artists": ["Fleetwood Mac"], "durationMs": 258000 }, "expected": "likely" },
+  { "id": "live-dash", "why": "Live versions must not slip through as matches", "source": { "title": "Creep", "artists": ["Radiohead"], "durationMs": 238000 }, "candidate": { "title": "Creep - Live", "artists": ["Radiohead"], "durationMs": 252000 }, "expected": "needs_review" },
+  { "id": "live-brackets", "why": "Live tag in brackets", "source": { "title": "Losing My Religion", "artists": ["R.E.M."], "durationMs": 268000 }, "candidate": { "title": "Losing My Religion (Live at Glastonbury)", "artists": ["R.E.M."], "durationMs": 280000 }, "expected": "needs_review" },
+  { "id": "same-title-other-band", "why": "A reviewer reported this exact failure in another tool", "source": { "title": "Hurt", "artists": ["Nine Inch Nails"], "durationMs": 373000 }, "candidate": { "title": "Hurt", "artists": ["Christina Aguilera"], "durationMs": 243000 }, "expected": "missing" },
+  { "id": "cover-same-title", "why": "Covers keep the title but change the artist", "source": { "title": "Hurt", "artists": ["Johnny Cash"], "durationMs": 218000 }, "candidate": { "title": "Hurt", "artists": ["Nine Inch Nails"], "durationMs": 373000 }, "expected": "missing" },
+  { "id": "radio-edit", "why": "Edits are a different cut", "source": { "title": "Bitter Sweet Symphony", "artists": ["The Verve"], "durationMs": 358000 }, "candidate": { "title": "Bitter Sweet Symphony - Radio Edit", "artists": ["The Verve"], "durationMs": 278000 }, "expected": "needs_review" },
+  { "id": "remix", "why": "Remixes are a different track", "source": { "title": "Midnight City", "artists": ["M83"], "durationMs": 243000 }, "candidate": { "title": "Midnight City (Eric Prydz Remix)", "artists": ["M83", "Eric Prydz"], "durationMs": 400000 }, "expected": "needs_review" },
+  { "id": "feat-in-title", "why": "Platforms list featured artists differently", "source": { "title": "Get Lucky (feat. Pharrell Williams & Nile Rodgers)", "artists": ["Daft Punk"], "durationMs": 369000 }, "candidate": { "title": "Get Lucky", "artists": ["Daft Punk", "Pharrell Williams", "Nile Rodgers"], "durationMs": 369000 }, "expected": "likely" },
+  { "id": "the-prefix", "why": "Artist name with or without 'The'", "source": { "title": "Mr. Brightside", "artists": ["The Killers"], "durationMs": 222000 }, "candidate": { "title": "Mr. Brightside", "artists": ["Killers"], "durationMs": 222000 }, "expected": "likely" },
+  { "id": "accents", "why": "Accents differ between catalogues", "source": { "title": "Hoppípolla", "artists": ["Sigur Rós"], "durationMs": 268000 }, "candidate": { "title": "Hoppipolla", "artists": ["Sigur Ros"], "durationMs": 268000 }, "expected": "likely" },
+  { "id": "isrc-wins", "why": "Same ISRC is the same recording whatever the title says", "source": { "title": "Heroes", "artists": ["David Bowie"], "isrc": "GBAYE9900001" }, "candidate": { "title": "\"Heroes\" - 2017 Remaster", "artists": ["David Bowie"], "isrc": "GBAYE9900001" }, "expected": "exact" },
+  { "id": "taylors-version", "why": "Re-recordings are a different recording", "source": { "title": "Love Story", "artists": ["Taylor Swift"], "durationMs": 235000 }, "candidate": { "title": "Love Story (Taylor's Version)", "artists": ["Taylor Swift"], "durationMs": 235000 }, "expected": "needs_review" },
+  { "id": "ampersand", "why": "'&' and 'and' are interchangeable", "source": { "title": "Rock & Roll", "artists": ["Led Zeppelin"], "durationMs": 220000 }, "candidate": { "title": "Rock and Roll", "artists": ["Led Zeppelin"], "durationMs": 220000 }, "expected": "likely" },
+  { "id": "acoustic", "why": "Acoustic versions are different recordings", "source": { "title": "Wonderwall", "artists": ["Oasis"], "durationMs": 258000 }, "candidate": { "title": "Wonderwall (Acoustic)", "artists": ["Oasis"], "durationMs": 250000 }, "expected": "needs_review" },
+  { "id": "different-length-same-title", "why": "An unlabelled alternate cut", "source": { "title": "Shine On You Crazy Diamond", "artists": ["Pink Floyd"], "durationMs": 811000 }, "candidate": { "title": "Shine On You Crazy Diamond", "artists": ["Pink Floyd"], "durationMs": 540000 }, "expected": "needs_review" }
 ]
