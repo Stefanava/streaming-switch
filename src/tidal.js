@@ -10,6 +10,8 @@ const withTimeout = (ms) => AbortSignal.timeout(ms);
 
 export function createTidalClient({ clientId, clientSecret, countryCode = 'GB', fetchImpl = fetch, timeoutMs = 15000 }) {
   let token = null;
+  let workingForm = null;
+  let searchFailures = 0;
   let expires = 0;
 
   async function auth() {
@@ -64,11 +66,37 @@ export function createTidalClient({ clientId, clientSecret, countryCode = 'GB', 
     async byIsrc(isrc) {
       return toTracks(await get('/tracks', { 'filter[isrc]': isrc, include: 'artists' }));
     },
+    // Tidal's search endpoint has rejected some query forms with 400 INVALID_RESOURCE_ID, so try a few
+    // and remember the first that works. A failed search returns no candidates rather than stopping the run.
     async search(query) {
-      const ids = await get(`/searchResults/${encodeURIComponent(query)}/relationships/tracks`, {});
-      const trackIds = (ids.data ?? []).slice(0, 10).map((r) => r.id);
-      if (!trackIds.length) return [];
-      return toTracks(await get('/tracks', { 'filter[id]': trackIds.join(','), include: 'artists' }));
+      const q = query.replace(/[^\p{L}\p{N} ]/gu, ' ').replace(/\s+/g, ' ').trim();
+      const forms = [
+        async () => {
+          const doc = await get(`/searchResults/${encodeURIComponent(q)}`, { include: 'tracks' });
+          return (doc.data?.relationships?.tracks?.data ?? []).map((r) => r.id);
+        },
+        async () => {
+          const doc = await get(`/searchResults/${encodeURIComponent(q)}/relationships/tracks`, {});
+          return (doc.data ?? []).map((r) => r.id);
+        },
+      ];
+      if (workingForm === null && searchFailures >= 5) throw new Error('Search disabled after 5 failures in a row');
+      const order = workingForm === null ? forms.map((_, i) => i) : [workingForm];
+      let lastError = null;
+      for (const i of order) {
+        try {
+          const ids = (await forms[i]()).slice(0, 10);
+          workingForm = i;
+          if (!ids.length) return [];
+          return toTracks(await get('/tracks', { 'filter[id]': ids.join(','), include: 'artists' }));
+        } catch (err) {
+          lastError = err;
+          log(`search form ${i} failed:`, err.message);
+        }
+      }
+      searchFailures++;
+      throw new Error(`Search failed: ${lastError?.message?.slice(0, 200)}`);
     },
+    get searchFailures() { return searchFailures; },
   };
 }

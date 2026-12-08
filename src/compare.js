@@ -13,21 +13,42 @@ export function uniqueTracks(library) {
   return [...seen.values()];
 }
 
-// target: { byIsrc(isrc), search(query) } returning candidate tracks
-export async function compareLibrary(library, target, { onProgress = () => {}, limit = Infinity } = {}) {
+const RANK = ['exact', 'likely', 'needs_review', 'missing'];
+
+// target: { byIsrc(isrc), search(query) } returning candidate tracks.
+// done: results from an earlier, interrupted run, keyed by track key, which are reused instead of re-checked.
+// onResult: called after each newly checked track, so the caller can save progress.
+export async function compareLibrary(library, target, { onProgress = () => {}, onResult = () => {}, limit = Infinity, done = {} } = {}) {
   const tracks = uniqueTracks(library).slice(0, limit);
   const results = [];
   for (const [i, t] of tracks.entries()) {
-    let candidates = t.isrc ? await target.byIsrc(t.isrc) : [];
-    let match = bestMatch(t, candidates);
-    if (match.grade !== 'exact') {
-      candidates = await target.search(`${t.title} ${t.artists[0] ?? ''}`.trim());
-      const fallback = bestMatch(t, candidates);
-      if (['exact', 'likely', 'needs_review', 'missing'].indexOf(fallback.grade) < ['exact', 'likely', 'needs_review', 'missing'].indexOf(match.grade)) match = fallback;
+    if (done[t.key]) {
+      results.push({ ...done[t.key], in: t.in });
+      onProgress(i + 1, tracks.length, true);
+      continue;
     }
-    results.push({ key: t.key, title: t.title, artists: t.artists, album: t.album, in: t.in, isrc: t.isrc, grade: match.grade, reason: match.reason, candidate: match.candidate });
-    onProgress(i + 1, tracks.length);
+    let match;
+    let error = null;
+    try {
+      const candidates = t.isrc ? await target.byIsrc(t.isrc) : [];
+      match = bestMatch(t, candidates);
+      if (match.grade !== 'exact') {
+        try {
+          const fallback = bestMatch(t, await target.search(`${t.title} ${t.artists[0] ?? ''}`.trim()));
+          if (RANK.indexOf(fallback.grade) < RANK.indexOf(match.grade)) match = fallback;
+        } catch (err) {
+          if (match.grade === 'missing') error = err.message;
+        }
+      }
+    } catch (err) {
+      match = { grade: 'missing', reason: 'Lookup failed', candidate: null };
+      error = err.message;
+    }
+    const result = { key: t.key, title: t.title, artists: t.artists, album: t.album, in: t.in, isrc: t.isrc, grade: match.grade, reason: error ? `Not checked properly: ${error}` : match.reason, candidate: match.candidate, ...(error ? { error: true } : {}) };
+    results.push(result);
+    await onResult(result);
+    onProgress(i + 1, tracks.length, false);
   }
-  const counts = Object.fromEntries(['exact', 'likely', 'needs_review', 'missing'].map((g) => [g, results.filter((r) => r.grade === g).length]));
-  return { comparedAt: new Date().toISOString(), target: target.name ?? 'tidal', total: results.length, counts, results };
+  const counts = Object.fromEntries(RANK.map((g) => [g, results.filter((r) => r.grade === g).length]));
+  return { comparedAt: new Date().toISOString(), target: target.name ?? 'tidal', total: results.length, counts, errors: results.filter((r) => r.error).length, results };
 }
