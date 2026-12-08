@@ -61,19 +61,19 @@ test('tracks already checked in an earlier run are reused, not re-checked', asyn
   assert.equal(calls, 0);
 });
 
-test('Tidal search falls back to the second endpoint form when the first is rejected', async () => {
-  const seen = [];
+test('Tidal search sends the query as filter[query] and reads hits from data[0]', async () => {
+  let searchUrl = null;
   const fetchImpl = async (url) => {
-    const u = String(url);
-    if (u.includes('oauth2/token')) return new Response(JSON.stringify({ access_token: 't' }));
-    seen.push(new URL(u).pathname);
-    if (u.includes('/searchResults/') && !u.includes('/relationships/')) return new Response('{"errors":[{"code":"INVALID_RESOURCE_ID"}]}', { status: 400 });
-    if (u.includes('/relationships/tracks')) return new Response(JSON.stringify({ data: [{ id: '9', type: 'tracks' }] }));
+    const u = new URL(String(url));
+    if (u.href.includes('oauth2/token')) return new Response(JSON.stringify({ access_token: 't' }));
+    if (u.pathname.endsWith('/searchResults')) {
+      searchUrl = u;
+      return new Response(JSON.stringify({ data: [{ id: 'x', type: 'searchResults', relationships: { tracks: { data: [{ id: '9', type: 'tracks' }] } } }] }));
+    }
     return new Response(JSON.stringify({ data: [{ id: '9', type: 'tracks', attributes: { title: 'Velvet Night', duration: 'PT3M' }, relationships: { artists: { data: [] } } }] }));
   };
   const tidal = createTidalClient({ clientId: 'id', clientSecret: 's', fetchImpl });
-  const tracks = await tidal.search('Velvet Night Sienna Rose');
+  const tracks = await tidal.search('Velvet Night  Sienna Rose');
+  assert.equal(searchUrl.searchParams.get('filter[query]'), 'Velvet Night Sienna Rose');
   assert.equal(tracks[0].title, 'Velvet Night');
-  await tidal.search('Another song');
-  assert.equal(seen.filter((p) => p.endsWith('/relationships/tracks')).length, 2, 'remembers the form that worked');
 });
