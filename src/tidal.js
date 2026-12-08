@@ -4,13 +4,19 @@ import { isoDurationToMs } from './matcher.js';
 const API = 'https://openapi.tidal.com/v2';
 const TOKEN_URL = 'https://auth.tidal.com/v1/oauth2/token';
 
-export function createTidalClient({ clientId, clientSecret, countryCode = 'GB', fetchImpl = fetch }) {
+const DEBUG = !!process.env.DEBUG;
+const log = (...a) => DEBUG && console.error('[tidal]', ...a);
+const withTimeout = (ms) => AbortSignal.timeout(ms);
+
+export function createTidalClient({ clientId, clientSecret, countryCode = 'GB', fetchImpl = fetch, timeoutMs = 15000 }) {
   let token = null;
   let expires = 0;
 
   async function auth() {
     if (token && Date.now() < expires - 60000) return token;
+    log('requesting token');
     const res = await fetchImpl(TOKEN_URL, {
+      signal: withTimeout(timeoutMs),
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded', Authorization: `Basic ${Buffer.from(`${clientId}:${clientSecret}`).toString('base64')}` },
       body: new URLSearchParams({ grant_type: 'client_credentials' }),
@@ -26,8 +32,15 @@ export function createTidalClient({ clientId, clientSecret, countryCode = 'GB', 
     const url = new URL(API + path);
     for (const [k, v] of Object.entries({ countryCode, ...params })) url.searchParams.set(k, v);
     for (let attempt = 0; attempt < 5; attempt++) {
-      const res = await fetchImpl(url, { headers: { Authorization: `Bearer ${await auth()}`, Accept: 'application/vnd.api+json' } });
-      if (res.status === 429) { await new Promise((r) => setTimeout(r, 1000 * 2 ** attempt)); continue; }
+      log('GET', String(url));
+      const res = await fetchImpl(url, { signal: withTimeout(timeoutMs), headers: { Authorization: `Bearer ${await auth()}`, Accept: 'application/vnd.api+json' } });
+      log('->', res.status);
+      if (res.status === 429) {
+        const wait = (+res.headers?.get?.('retry-after') || 2 ** attempt) * 1000;
+        console.error(`\nTidal rate limit, waiting ${wait / 1000}s`);
+        await new Promise((r) => setTimeout(r, wait));
+        continue;
+      }
       if (!res.ok) throw new Error(`Tidal ${path}: ${res.status} ${await res.text()}`);
       return res.json();
     }

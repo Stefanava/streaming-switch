@@ -14,8 +14,8 @@ export function uniqueTracks(library) {
 }
 
 // target: { byIsrc(isrc), search(query) } returning candidate tracks
-export async function compareLibrary(library, target, { onProgress = () => {} } = {}) {
-  const tracks = uniqueTracks(library);
+export async function compareLibrary(library, target, { onProgress = () => {}, limit = Infinity } = {}) {
+  const tracks = uniqueTracks(library).slice(0, limit);
   const results = [];
   for (const [i, t] of tracks.entries()) {
     let candidates = t.isrc ? await target.byIsrc(t.isrc) : [];
