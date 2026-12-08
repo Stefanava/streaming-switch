@@ -1,0 +1,10 @@
+# Changes here will be overwritten by Copier; NEVER EDIT MANUALLY
+_commit: v0.1.0
+_src_path: /Users/stefanavanessian/Sites/idea-to-prototype
+calls_ai_model: true
+goal: Help people decide which music streaming platform suits them before they move,
+    comparing catalogue coverage, their listening, ethics (with cited sources) and
+    other factors, then migrate their library.
+has_frontend: true
+monthly_budget_gbp: 0
+project_name: streaming-switch

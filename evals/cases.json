@@ -1,0 +1,8 @@
+[
+  {
+    "id": "example-1",
+    "input": "Replace with a real input",
+    "expected": "What a good answer must contain or do",
+    "why": "The behaviour this case protects"
+  }
+]
