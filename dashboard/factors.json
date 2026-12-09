@@ -102,9 +102,9 @@
       "automated": true,
       "values": {
         "price": {
-          "value": 11,
-          "text": "About £11 a month (Individual), as tested by What Hi-Fi. Tidal's own pricing page blocks automated checks, so confirm there.",
-          "source": "https://www.whathifi.com/tidal/review",
+          "value": 12.99,
+          "text": "£12.99 a month (Individual)",
+          "source": "https://tidal.com/pricing",
           "checked": "2026-12-09"
         },
         "quality": {
@@ -170,9 +170,9 @@
       "apiNote": "New developer app sign-ups are uncertain.",
       "values": {
         "price": {
-          "value": 12,
-          "text": "About £12 a month (Premium), as reported by What Hi-Fi. Not confirmed on Deezer's own UK page.",
-          "source": "https://www.whathifi.com/best-buys/best-free-music-apps-free-music-on-android-and-iphone",
+          "value": 11.99,
+          "text": "£11.99 a month (Premium, monthly), or £8.99 a month paid yearly",
+          "source": "https://www.deezer.com/en/offers",
           "checked": "2026-12-09"
         },
         "quality": {
@@ -201,9 +201,14 @@
       "id": "youtube-music",
       "name": "YouTube Music",
       "automated": false,
-      "apiNote": "No official API. UK price not confirmed: no current official or recent source found.",
+      "apiNote": "No official API.",
       "values": {
-        "price": null,
+        "price": {
+          "value": 10.99,
+          "text": "£10.99 a month (Music Premium, Individual)",
+          "source": "https://www.youtube.com/musicpremium",
+          "checked": "2026-12-09"
+        },
         "quality": {
           "value": 1,
           "text": "Lossy only: up to 256 kbps AAC on the High setting, no lossless option",
@@ -286,8 +291,18 @@
       "automated": false,
       "apiNote": "Not assessed yet.",
       "values": {
-        "price": null,
-        "quality": null
+        "price": {
+          "value": 11.99,
+          "text": "£11.99 a month (Go+, which has the full catalogue). Go is £5.99 but has a smaller catalogue.",
+          "source": "https://checkout.soundcloud.com/go",
+          "checked": "2026-12-09"
+        },
+        "quality": {
+          "value": 1,
+          "text": "Lossy only: up to 256 kbps AAC on Go+, for tracks uploaded at high enough quality",
+          "source": "https://help.soundcloud.com/hc/en-us/articles/360051838074-High-Quality-Streaming",
+          "checked": "2026-12-09"
+        }
       },
       "notes": []
     }

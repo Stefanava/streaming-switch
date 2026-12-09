@@ -9,7 +9,7 @@ First real run (9 Dec 2026), Stefan's library against Tidal: 1,394 unique tracks
 - Spotify only lets personal apps read playlists you own or collaborate on, so followed playlists (including Spotify's own) are listed but not checked.
 - 15 of the 21 eval cases were written alongside the matcher. 6 come from the first real run, including two matcher mistakes it caught ("Original Mix" treated as a remix, and a 4-second length difference).
 - Tidal changed its search API in mid-2026; the code uses the current `filter[query]` form.
-- Price and audio quality are now researched for 7 of 8 platforms (88%), checked 9 Dec 2026. Gaps: no confirmed UK price for YouTube Music, and nothing yet for SoundCloud. Tidal's and Deezer's prices come from What Hi-Fi, not their own pages.
+- Price and audio quality are researched for all 8 platforms (100%), checked 9 Dec 2026. All prices come from the platforms' own UK pages, read in a browser because several block automated checks. What Hi-Fi's figures for Tidal (about £11) and Deezer (£12) turned out to be out of date.
 - Payout per stream is shown but not scored: only Qobuz (audited) and Apple (its own 2021 statement) publish a figure. The other 5 are industry estimates from a single source.
 - Ranking still needs catalogue coverage, which is only checked for Tidal, so only Spotify and Tidal can get a score.
 - Spotify always shows 100% "your music available", because it's the source. That's correct (staying keeps everything) but it means coverage always favours staying.
@@ -23,6 +23,5 @@ First real run (9 Dec 2026), Stefan's library against Tidal: 1,394 unique tracks
 
 ## Next steps
 
-- Confirm YouTube Music's UK price and research SoundCloud.
 - Add an API key, run the Q&A evals, and compare Opus 5.5 with Haiku 5.5 on them (about 40 times cheaper per question).
 - Later: Apple Music (paid developer account), listening-habit analysis, buy-and-own platforms.

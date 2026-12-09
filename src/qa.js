@@ -98,7 +98,7 @@ export function readResponse(response, facts) {
   }
   answer = answer.trim();
   const citedText = [...cited.values()].map(factBlockText).join(' ');
-  const unsupportedNumbers = numbersIn(answer).filter((n) => !numbersIn(citedText).includes(n));
+  const unsupportedNumbers = unsupported(numbersIn(answer), numbersIn(citedText));
   return {
     answer,
     cited: [...cited.values()].map((f) => ({ id: f.id, source: f.source, checked: f.checked })),
@@ -109,8 +109,18 @@ export function readResponse(response, facts) {
   };
 }
 
+// Numbers as written, normalised so "09" and "9" or "12.90" and "12.9" count as the same.
 export function numbersIn(text) {
-  return [...new Set((text.match(/\d+(?:[.,]\d+)?/g) ?? []).map((n) => n.replace(',', '')))];
+  return [...new Set((text.match(/\d+(?:[.,]\d+)?/g) ?? []).map((n) => String(Number(n.replace(',', '')))))];
+}
+
+// A number is supported if a cited fact has it, or it is the difference between two cited numbers
+// (so "£1 cheaper" from £11.99 and £12.99 is fine, but a made-up price is not).
+export function unsupported(answerNumbers, factNumbers) {
+  const known = new Set(factNumbers);
+  const nums = factNumbers.map(Number);
+  for (const a of nums) for (const b of nums) if (a > b) known.add(String(Math.round((a - b) * 100) / 100));
+  return answerNumbers.filter((n) => !known.has(n));
 }
 
 export function createClient() {

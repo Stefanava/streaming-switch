@@ -18,7 +18,7 @@ People want to ask questions in their own words ("is Tidal cheaper?") rather tha
 
 ## Consequences
 
-- Answers are only as good as the facts: prices and audio quality for 7 of 8 platforms, payouts (mostly estimates) and a few sourced notes. Anything else gets "no sourced fact".
+- Answers are only as good as the facts: prices and audio quality for all 8 platforms, payouts (mostly estimates) and a few sourced notes. Anything else gets "no sourced fact".
 - The dashboard box and every answer carry a disclaimer: for demonstration only, and facts may be out of date.
 - The local cap only sees calls made from this machine. A spend limit on the API account is still needed as the real backstop.
 - The eval set (14 cases) costs about 30p a run, so it runs by hand, not in CI. Raw responses are saved so grading can be changed and re-run free with `--regrade`.

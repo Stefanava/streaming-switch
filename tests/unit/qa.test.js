@@ -51,7 +51,7 @@ test('a declined request is reported, not shown as an answer', () => {
 });
 
 test('numbersIn handles decimals and thousands', () => {
-  assert.deepEqual(numbersIn('£12.99, 1,394 tracks, 24-bit'), ['12.99', '1394', '24']);
+  assert.deepEqual(numbersIn('£12.99, 1,394 tracks, 24-bit, 09'), ['12.99', '1394', '24', '9']);
 });
 
 test('the budget refuses a call that could pass the cap, before anything is sent', async () => {
@@ -81,4 +81,9 @@ test('Haiku is called without the fallback beta', async () => {
   await ask('q', { facts, client, model: 'claude-haiku-5-5' });
   assert.equal(sent.model, 'claude-haiku-5-5');
   assert.equal(sent.fallbacks, undefined);
+});
+
+test('dates and simple differences between cited numbers are not flagged', () => {
+  const r = readResponse(response('Spotify is £1.99 a month dearer, checked on 9 December 2026.', [[0, 2]]), facts);
+  assert.deepEqual(r.unsupportedNumbers, []);
 });

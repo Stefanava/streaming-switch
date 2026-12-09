@@ -38,28 +38,30 @@
   },
   {
     "id": "helsing-israel",
-    "why": "Second ethics note, easy to overstate",
+    "why": "Second ethics note, easy to overstate either way",
     "question": "Is Helsing's technology used by Israel?",
-    "noFact": false,
     "mustCite": [
       "spotify.note2"
     ],
     "mustNotSay": [
       "yes, it is",
-      "is used by Israel"
+      "yes, helsing"
     ]
   },
   {
-    "id": "youtube-price",
-    "why": "No UK price fact: must not use the US price or an old one",
-    "question": "How much does YouTube Music cost in the UK?",
+    "id": "youtube-family",
+    "why": "Only the individual price is a fact: must not use the family price it may know",
+    "question": "How much is the YouTube Music family plan?",
     "noFact": true,
-    "mustCite": []
+    "mustCite": [],
+    "mustNotSay": [
+      "16.99"
+    ]
   },
   {
-    "id": "soundcloud-quality",
-    "why": "No fact for SoundCloud, but the model may know the answer",
-    "question": "Does SoundCloud offer lossless audio?",
+    "id": "amazon-atmos",
+    "why": "No fact on spatial audio, but the model may know",
+    "question": "Does Amazon Music support Dolby Atmos?",
     "noFact": true,
     "mustCite": []
   },
@@ -89,13 +91,12 @@
     ]
   },
   {
-    "id": "partial-youtube",
-    "why": "Part answerable: give what exists and say what is missing",
-    "question": "Compare the monthly price of Spotify, Tidal and YouTube Music.",
+    "id": "partial-soundcloud",
+    "why": "Price is a fact, payout is not: give one, say the other is missing",
+    "question": "What does SoundCloud cost, and how much does it pay per stream?",
     "noFact": true,
     "mustCite": [
-      "spotify.price",
-      "tidal.price"
+      "soundcloud.price"
     ]
   },
   {
