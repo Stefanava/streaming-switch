@@ -11,16 +11,27 @@ Built from the idea-to-prototype template. This file holds only what Claude can'
 - Then carry on and build a simple prototype, not the full thing. Stop for approval only on risky or costly steps: paid services, deploying, deleting data. A hook enforces this for known commands.
 - Log decisions that are expensive to reverse (stack, hosting, data model, which model to call) with `/log-decision`. Stefan reviews them.
 - Keep docs current with `/write-docs`.
+- Commit each working step without asking. Ask before anything public: creating or pushing to a public repo, publishing, deploying.
 
 ## Defaults
 
 - Stack: Node.js. Front end in React or plain HTML where needed. Other languages are fine where they clearly fit; log the decision.
 - Hosting: Fly, scale to zero. Supabase for data where needed.
 - Budget: free tier only. Nothing may incur a charge.
-- Testing: a few unit tests on the riskiest behaviour, one end-to-end check that the prototype works, and a small eval set in `evals/`. Run evals when prompts or model settings change, not on every deploy.
+- Testing: a few unit tests on the riskiest behaviour, one end-to-end check that the prototype works, and a small eval set in `evals/`, run on every push because it calls no model.
 - Docs: each opens with a short summary; detail below is fine. The README summarises everything in about a page.
+
+## Calling outside APIs
+
+Learned from the first project built with this template, where a run over 1,400 tracks kept stopping part way.
+
+- Long runs save progress after each item and resume from it, and a second run retries only the items that failed.
+- Every request has a timeout, and rate limits (429) wait for `Retry-After` instead of failing.
+- `DEBUG=1` logs each request and response status, so a failure can be diagnosed without code changes.
+- Save the raw results an API returned, so logic that judges them can be changed and re-run offline (a `regrade` script) without calling the API again.
+- A `--limit N` option for a quick trial run before the full one.
 
 ## Writing style
 
-- UK English, concise, plain. No em dashes. Nothing that sounds like AI wrote it.
+- UK English, concise, plain. No em dashes, and no double hyphens standing in for them. Nothing that sounds like AI wrote it.
 - Never overstate what has been built or tested.
