@@ -67,16 +67,17 @@ if (!apply) {
   process.exit(0);
 }
 
-// Progress is saved after every request. If the plan changes between runs, batches start again, which is
-// safe: playlists skip duplicates, and adding something already in your collection changes nothing.
+// Progress is saved after every request. If a part of the plan changes between runs, that part starts its
+// batches again, which is safe: playlists skip duplicates, and items already in your collection are skipped.
 const PROGRESS = 'data/migration-progress.json';
-const planHash = crypto.createHash('sha256').update(JSON.stringify({ p: plan.playlists, l: plan.liked, a: plan.albums })).digest('hex');
+const hash = (x) => crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
+const hashes = { playlists: hash(plan.playlists), liked: hash(plan.liked), albums: hash(plan.albums) };
 const progress = await readJson(PROGRESS, {});
-if (progress.planHash && progress.planHash !== planHash) {
-  for (const p of Object.values(progress.playlists ?? {})) p.batchesDone = 0;
-  for (const k of ['liked', 'albums']) if (progress[k]) progress[k].batchesDone = 0;
-}
-progress.planHash = planHash;
+const before = progress.hashes ?? {};
+if (before.playlists && before.playlists !== hashes.playlists) for (const p of Object.values(progress.playlists ?? {})) p.batchesDone = 0;
+for (const k of ['liked', 'albums']) if (before[k] && before[k] !== hashes[k] && progress[k]) progress[k].batchesDone = 0;
+delete progress.planHash;
+progress.hashes = onePlaylist ? { ...before, liked: hashes.liked, albums: hashes.albums } : hashes;
 const token = await signIn({ clientId: need('TIDAL_CLIENT_ID'), redirectUri: process.env.TIDAL_REDIRECT_URI || 'http://127.0.0.1:8889/callback' });
 const writer = createTidalWriter({ token, countryCode });
 await applyPlan(plan, writer, progress, (p) => writeFile(PROGRESS, JSON.stringify(p, null, 2)), { only: onePlaylist ? 'playlists' : only });

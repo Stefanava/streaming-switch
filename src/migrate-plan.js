@@ -21,12 +21,15 @@ export function decide(result, decisions = {}) {
   return { add: false, reason: result.reason || 'not on Tidal' };
 }
 
-function tracksFor(list, byKey, decisions) {
-  const tidalIds = [], skipped = [];
+// unique: different Spotify tracks can match the same Tidal track. Tidal refuses (409) to add one twice
+// to a collection, so liked songs keep only the first. Playlists keep repeats, as Spotify did.
+function tracksFor(list, byKey, decisions, { unique = false } = {}) {
+  const tidalIds = [], skipped = [], seen = new Set();
   for (const t of list) {
     const r = byKey.get(keyOf(t));
     const d = decide(r, decisions);
-    if (d.add && r.candidate?.tidalId) tidalIds.push(r.candidate.tidalId);
+    if (d.add && r.candidate?.tidalId && unique && seen.has(r.candidate.tidalId)) skipped.push({ title: t.title, artists: t.artists, reason: 'same Tidal track as another liked song' });
+    else if (d.add && r.candidate?.tidalId) { tidalIds.push(r.candidate.tidalId); seen.add(r.candidate.tidalId); }
     else skipped.push({ title: t.title, artists: t.artists, reason: d.reason || 'no Tidal id' });
   }
   return { tidalIds, skipped };
@@ -37,11 +40,12 @@ export function buildPlan(library, results, decisions = {}, albumMatches = {}) {
   const playlists = library.playlists
     .filter((p) => p.owned && p.tracks.length)
     .map((p) => ({ spotifyId: p.spotifyId, name: p.name, ...tracksFor(p.tracks, byKey, decisions) }));
-  const liked = tracksFor([...library.liked].reverse(), byKey, decisions);
+  const liked = tracksFor([...library.liked].reverse(), byKey, decisions, { unique: true });
   const albums = { tidalIds: [], skipped: [] };
   for (const a of library.albums ?? []) {
     const id = albumMatches[a.spotifyId];
-    if (id) albums.tidalIds.push(id);
+    if (id && albums.tidalIds.includes(id)) albums.skipped.push({ title: a.title, artists: a.artists, reason: 'same Tidal album as another saved album' });
+    else if (id) albums.tidalIds.push(id);
     else albums.skipped.push({ title: a.title, artists: a.artists, reason: a.upc ? 'no Tidal album with the same barcode' : 'no barcode from Spotify' });
   }
   const notCopied = {

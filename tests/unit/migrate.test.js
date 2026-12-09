@@ -87,3 +87,26 @@ test('the writer only ever POSTs, makes playlists unlisted, and retries a rate l
 test('different requests get different idempotency keys', () => {
   assert.notEqual(idempotencyKey('/a', { data: [1] }), idempotencyKey('/a', { data: [2] }));
 });
+
+test('a liked song matching the same Tidal track as another is added once', () => {
+  const lib = { ...library, liked: [t('X1', 'Song'), t('X2', 'Song (2011 mix)')] };
+  const res = { results: [...results.results, r('X1', 'exact', 'same'), r('X2', 'likely', 'same')] };
+  const plan = buildPlan(lib, res, {}, {});
+  assert.deepEqual(plan.liked.tidalIds, ['same']);
+  assert.equal(plan.liked.skipped[0].reason, 'same Tidal track as another liked song');
+});
+
+test('when Tidal refuses a batch because some items are already there, the rest are still added', async () => {
+  const inCollection = new Set(['t2']);
+  const added = [];
+  const fetchImpl = async (url, opts) => {
+    const ids = JSON.parse(opts.body).data.map((d) => d.id);
+    if (ids.some((id) => inCollection.has(id))) return { ok: false, status: 409, text: async () => 'DUPLICATE_ITEMS_IN_COLLECTION' };
+    added.push(...ids);
+    return { ok: true, status: 204 };
+  };
+  const w = createTidalWriter({ token: 'x', fetchImpl, sleep: async () => {} });
+  const out = await w.addLikedTracks(['t1', 't2', 't3']);
+  assert.deepEqual(added, ['t1', 't3']);
+  assert.equal(out.alreadyThere, 1);
+});

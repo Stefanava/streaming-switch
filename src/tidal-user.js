@@ -80,12 +80,31 @@ export function createTidalWriter({ token, countryCode = 'GB', fetchImpl = fetch
         await sleep((+res.headers?.get?.('retry-after') || 2 ** attempt) * 1000);
         continue;
       }
-      if (!res.ok) throw new Error(`Tidal POST ${path}: ${res.status} ${(await res.text()).slice(0, 300)}`);
+      if (!res.ok) {
+        const err = new Error(`Tidal POST ${path}: ${res.status} ${(await res.text()).slice(0, 300)}`);
+        err.status = res.status;
+        throw err;
+      }
       return res.status === 204 ? {} : res.json().catch(() => ({}));
     }
     throw new Error(`Tidal POST ${path}: gave up after 5 attempts`);
   }
   const items = (type, ids) => ({ data: ids.map((id) => ({ type, id })) });
+  // Tidal refuses a whole batch (409) if any item is already in the collection, for example liked on
+  // Tidal before, or added by an earlier run. Then add one at a time and skip the ones already there.
+  async function addToCollection(path, type, ids) {
+    try {
+      return await post(path, items(type, ids));
+    } catch (err) {
+      if (err.status !== 409) throw err;
+      let already = 0;
+      for (const id of ids) {
+        try { await post(path, items(type, [id])); } catch (e) { if (e.status === 409) already++; else throw e; }
+      }
+      log(`${already} of ${ids.length} already in the collection`);
+      return { alreadyThere: already };
+    }
+  }
   return {
     // UNLISTED, so nothing becomes public without the user choosing to.
     async createPlaylist(name, description) {
@@ -94,7 +113,7 @@ export function createTidalWriter({ token, countryCode = 'GB', fetchImpl = fetch
       return doc.data.id;
     },
     addToPlaylist: (playlistId, ids) => post(`/playlists/${playlistId}/relationships/items`, { ...items('tracks', ids), meta: { onDuplicates: 'SKIP' } }),
-    addLikedTracks: (ids) => post('/userCollectionTracks/me/relationships/items', items('tracks', ids)),
-    addAlbums: (ids) => post('/userCollectionAlbums/me/relationships/items', items('albums', ids)),
+    addLikedTracks: (ids) => addToCollection('/userCollectionTracks/me/relationships/items', 'tracks', ids),
+    addAlbums: (ids) => addToCollection('/userCollectionAlbums/me/relationships/items', 'albums', ids),
   };
 }
