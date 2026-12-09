@@ -42,17 +42,6 @@
       "higherIsBetter": true,
       "scored": false,
       "note": "Paid to rights holders (labels, publishers, distributors), not straight to artists. Most platforms don't publish a rate, so most figures are estimates. Shown, not scored."
-    },
-    {
-      "id": "friends",
-      "label": "Friends on it",
-      "unit": "",
-      "higherIsBetter": true,
-      "fromUser": true,
-      "scale": [
-        0,
-        1
-      ]
     }
   ],
   "platforms": [

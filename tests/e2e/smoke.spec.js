@@ -29,7 +29,7 @@ test('compare platforms is the first step and touches nothing', async ({ page })
   await expect(page.locator('#platform-table tbody tr')).toHaveCount(8);
   // Payout figures are mostly estimates, so they're shown but have no weight slider.
   await expect(page.locator('#platform-table')).toContainText('an industry estimate');
-  await expect(page.locator('#weights label')).toHaveCount(4);
+  await expect(page.locator('#weights label')).toHaveCount(3); // music available, price, audio quality
   await expect(page.locator('#weights')).not.toContainText('payout');
   // Only the platform whose catalogue we can check offers a music check.
   await expect(page.getByRole('link', { name: 'Check my music' })).toHaveCount(1);

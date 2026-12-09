@@ -95,12 +95,10 @@ function renderMissing() {
 
 // Platforms: facts with sources, optional ranking from the user's own weights
 const weights = store.get('weights', Object.fromEntries(factors.factors.map((f) => [f.id, 5])));
-const friends = store.get('friends', {});
 const excluded = store.get('excluded', {});
 
 function valueFor(p, f) {
   if (f.fromResults) return p.isSource ? 100 : p.id === targetId() ? pct(kept(), results.total) : null;
-  if (f.fromUser) return friends[p.id] ? 1 : 0;
   return p.values?.[f.id]?.value ?? p.values?.[f.id] ?? null;
 }
 const scores = () => scorePlatforms(factors.platforms, factors.factors, weights, valueFor);
@@ -118,7 +116,6 @@ function renderPlatforms() {
   const rows = [...factors.platforms].filter((p) => !(ranking && excluded[p.id]));
   if (ranking) rows.sort((a, b) => (sc[b.id].score ?? -1) - (sc[a.id].score ?? -1));
   const fmt = (p, f) => {
-    if (f.fromUser) return null;
     const v = valueFor(p, f);
     if (v === null) return el('span', { class: 'unknown' }, f.fromResults ? 'not checked' : 'not researched');
     const fact = p.values?.[f.id];
@@ -126,13 +123,12 @@ function renderPlatforms() {
     return fact?.source ? el('div', {}, `${shown} `, el('a', { href: fact.source, target: '_blank', rel: 'noopener' }, `source, checked ${fact.checked}`)) : shown;
   };
   const table = el('table', {},
-    el('thead', {}, el('tr', {}, el('th', {}, 'Platform'), ranking ? el('th', {}, 'Your score') : '', ...factors.factors.filter((f) => !f.fromUser).map((f) => el('th', {}, f.label)), el('th', {}, 'Friends on it'), el('th', {}, 'Notes (sourced)'), ranking ? el('th', {}, 'Rule out') : '')),
+    el('thead', {}, el('tr', {}, el('th', {}, 'Platform'), ranking ? el('th', {}, 'Your score') : '', ...factors.factors.map((f) => el('th', {}, f.label)), el('th', {}, 'Notes (sourced)'), ranking ? el('th', {}, 'Rule out') : '')),
     el('tbody', {}, ...rows.map((p) => el('tr', {},
       el('td', { class: 'name' }, el('strong', {}, p.name), p.id === targetId() ? el('div', {}, el('a', { href: '#music', class: 'check-link', onclick: () => store.set('checked', targetId()) }, 'Check my music'))
         : el('div', { class: 'note' }, p.isSource ? 'Your current library' : p.apiNote ? `Music check not available yet. ${p.apiNote}` : 'Music check not available yet')),
       ranking ? el('td', { class: 'score' }, sc[p.id].score === null ? el('span', { class: 'unknown' }, 'not enough data') : String(sc[p.id].score)) : '',
-      ...factors.factors.filter((f) => !f.fromUser).map((f) => el('td', {}, fmt(p, f))),
-      el('td', {}, el('input', { type: 'checkbox', 'aria-label': `Friends on ${p.name}`, ...(friends[p.id] ? { checked: '' } : {}), onchange: (e) => { friends[p.id] = e.target.checked; store.set('friends', friends); renderPlatforms(); } })),
+      ...factors.factors.map((f) => el('td', {}, fmt(p, f))),
       el('td', { class: 'notes' }, p.notes?.length ? p.notes.map((n) => el('div', {}, `${n.text} `, el('a', { href: n.source, target: '_blank', rel: 'noopener' }, `source, checked ${n.checked}`))) : el('span', { class: 'unknown' }, 'not yet researched')),
       ranking ? el('td', {}, el('input', { type: 'checkbox', 'aria-label': `Rule out ${p.name}`, onchange: () => { excluded[p.id] = true; store.set('excluded', excluded); renderPlatforms(); } })) : '',
     ))));

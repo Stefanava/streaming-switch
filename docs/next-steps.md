@@ -13,7 +13,7 @@ First real run (9 Dec 2026), Stefan's library against Tidal: 1,394 unique tracks
 - Payout per stream is shown but not scored: only Qobuz (audited) and Apple (its own 2021 statement) publish a figure. The other 5 are industry estimates from a single source.
 - Ranking still needs catalogue coverage, which is only checked for Tidal, so only Spotify and Tidal can get a score.
 - Spotify always shows 100% "your music available", because it's the source. That's correct (staying keeps everything) but it means coverage always favours staying.
-- The ranking leaves out any factor without a fixed scale until at least 3 platforms have a value, so for now it scores only coverage and friends.
+- The ranking leaves out any factor without a fixed scale until at least 3 platforms have a value, so for now it scores only coverage.
 
 - The first full run stopped part way: Tidal refuses a whole batch if any item is already in the collection. Fixed, and the resumed run finished without repeating anything.
 - The Q&A is built and unit tested with a fake model, but has not answered a real question yet: it needs an API key, then `npm run evals:qa -- --yes` to see how it does.
