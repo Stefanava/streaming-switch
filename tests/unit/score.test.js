@@ -43,3 +43,11 @@ test('a platform missing a scored fact gets no score, rather than ranking on wha
   const s = scorePlatforms(platforms, [coverage], { coverage: 5 }, value);
   assert.equal(s.b.score, null);
 });
+
+test('a factor marked scored: false never affects the score', () => {
+  const payout = { id: 'payout', label: 'Payout', higherIsBetter: true, scored: false };
+  const ps = [{ id: 'a', v: { coverage: 50, payout: 0.001 } }, { id: 'b', v: { coverage: 50, payout: 0.02 } }, { id: 'c', v: { coverage: 50, payout: 0.01 } }];
+  const out = scorePlatforms(ps, [coverage, payout], { coverage: 5, payout: 10 }, (p, f) => p.v[f.id]);
+  assert.equal(out.a.score, out.b.score);
+  assert.deepEqual(out.a.skipped, []);
+});

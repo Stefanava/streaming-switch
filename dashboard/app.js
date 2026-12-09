@@ -98,7 +98,7 @@ function valueFor(p, f) {
 const scores = () => scorePlatforms(factors.platforms, factors.factors, weights, valueFor);
 
 function renderWeights() {
-  $('#weights').replaceChildren(...factors.factors.map((f) =>
+  $('#weights').replaceChildren(...factors.factors.filter((f) => f.scored !== false).map((f) =>
     el('label', {}, `${f.label}: ${weights[f.id]}`, el('input', { type: 'range', min: 0, max: 10, value: weights[f.id], oninput: (e) => { weights[f.id] = +e.target.value; store.set('weights', weights); renderWeights(); renderPlatforms(); } }))));
   $('#weights').hidden = !$('#ranking-on').checked;
 }

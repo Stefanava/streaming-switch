@@ -14,8 +14,10 @@ test('dashboard shows coverage and review decisions update it', async ({ page })
   await page.reload();
   await expect(review).toHaveText(String(before - 1));
   await expect(page.locator('#platform-table tbody tr')).toHaveCount(8);
-  // Factors too few platforms have a value for are left out of the score, and the page says so.
-  await expect(page.locator('#platform-table > .note')).toContainText('Not in the score yet');
+  // Payout figures are mostly estimates, so they're shown but have no weight slider.
+  await expect(page.locator('#platform-table')).toContainText('an industry estimate');
+  await expect(page.locator('#weights label')).toHaveCount(4);
+  await expect(page.locator('#weights')).not.toContainText('payout');
 });
 
 test('Q&A says when it is not set up, without calling the model', async ({ page }) => {

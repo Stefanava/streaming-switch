@@ -10,6 +10,7 @@ export const MIN_VALUES = 3;
 export function scorePlatforms(platforms, factors, weights, valueFor) {
   const comparable = {};
   for (const f of factors) {
+    if (f.scored === false) continue; // shown in the table only
     const vals = platforms.map((p) => valueFor(p, f)).filter((v) => v !== null && v !== undefined);
     if (f.scale) comparable[f.id] = { worst: f.scale[0], best: f.scale[1] };
     else if (vals.length >= MIN_VALUES && Math.min(...vals) !== Math.max(...vals)) {
@@ -23,7 +24,7 @@ export function scorePlatforms(platforms, factors, weights, valueFor) {
     const unknown = [], skipped = [];
     for (const f of factors) {
       const w = +weights[f.id];
-      if (!w) continue;
+      if (!w || f.scored === false) continue;
       if (!comparable[f.id]) { skipped.push(f.label); continue; }
       const v = valueFor(p, f);
       if (v === null || v === undefined) { unknown.push(f.label); continue; }

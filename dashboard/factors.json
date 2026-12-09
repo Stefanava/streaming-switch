@@ -36,6 +36,14 @@
       }
     },
     {
+      "id": "payout",
+      "label": "Average payout per stream (US$)",
+      "unit": "$",
+      "higherIsBetter": true,
+      "scored": false,
+      "note": "Paid to rights holders (labels, publishers, distributors), not straight to artists. Most platforms don't publish a rate, so most figures are estimates. Shown, not scored."
+    },
+    {
       "id": "friends",
       "label": "Friends on it",
       "unit": "",
@@ -64,6 +72,12 @@
           "value": 3,
           "text": "Lossless FLAC up to 24-bit/44.1 kHz, included in Premium",
           "source": "https://newsroom.spotify.com/2025-09-10/lossless-listening-arrives-on-spotify-premium-with-a-richer-more-detailed-listening-experience/",
+          "checked": "2026-12-09"
+        },
+        "payout": {
+          "value": 0.004,
+          "text": "$0.003 to $0.005, an industry estimate (Spotify doesn't publish a rate)",
+          "source": "https://royaltyexchange.com/blog/how-much-do-streaming-platforms-pay-per-stream",
           "checked": "2026-12-09"
         }
       },
@@ -98,9 +112,22 @@
           "text": "Hi-res FLAC up to 24-bit/192 kHz",
           "source": "https://www.whathifi.com/tidal/review",
           "checked": "2026-12-09"
+        },
+        "payout": {
+          "value": 0.014,
+          "text": "$0.013 to $0.015, an industry estimate (Tidal doesn't publish a rate)",
+          "source": "https://royaltyexchange.com/blog/how-much-do-streaming-platforms-pay-per-stream",
+          "checked": "2026-12-09"
         }
       },
-      "notes": []
+      "notes": [
+        {
+          "topic": "Ownership",
+          "text": "Majority owned by Block (formerly Square), the payments company led by Jack Dorsey, since 2021. Jay-Z and other artists kept minority stakes.",
+          "source": "https://squareup.com/us/en/press/tidal",
+          "checked": "2026-12-09"
+        }
+      ]
     },
     {
       "id": "apple-music",
@@ -108,10 +135,33 @@
       "automated": false,
       "apiNote": "Needs a paid Apple Developer account, so not checked automatically yet.",
       "values": {
-        "price": null,
-        "quality": null
+        "price": {
+          "value": 11.99,
+          "text": "£11.99 a month (Individual)",
+          "source": "https://www.apple.com/uk/apple-music/",
+          "checked": "2026-12-09"
+        },
+        "quality": {
+          "value": 4,
+          "text": "Hi-res lossless (ALAC) up to 24-bit/192 kHz, included in the standard plan",
+          "source": "https://www.whathifi.com/apple/music/review",
+          "checked": "2026-12-09"
+        },
+        "payout": {
+          "value": 0.01,
+          "text": "About $0.01, Apple's own stated average (April 2021)",
+          "source": "https://www.rollingstone.com/pro/news/apple-music-artist-payment-penny-streaming-1156932/",
+          "checked": "2026-12-09"
+        }
       },
-      "notes": []
+      "notes": [
+        {
+          "topic": "Artist pay",
+          "text": "Told artists in 2021 that it pays about one cent per stream on average, roughly double Spotify's rate. The cent goes to rights holders, so artists usually get a share of it.",
+          "source": "https://www.rollingstone.com/pro/news/apple-music-artist-payment-penny-streaming-1156932/",
+          "checked": "2026-12-09"
+        }
+      ]
     },
     {
       "id": "deezer",
@@ -119,19 +169,53 @@
       "automated": false,
       "apiNote": "New developer app sign-ups are uncertain.",
       "values": {
-        "price": null,
-        "quality": null
+        "price": {
+          "value": 12,
+          "text": "About £12 a month (Premium), as reported by What Hi-Fi. Not confirmed on Deezer's own UK page.",
+          "source": "https://www.whathifi.com/best-buys/best-free-music-apps-free-music-on-android-and-iphone",
+          "checked": "2026-12-09"
+        },
+        "quality": {
+          "value": 2,
+          "text": "CD-quality FLAC (16-bit/44.1 kHz) on Premium",
+          "source": "https://www.whathifi.com/best-buys/best-free-music-apps-free-music-on-android-and-iphone",
+          "checked": "2026-12-09"
+        },
+        "payout": {
+          "value": 0.006,
+          "text": "$0.005 to $0.007 per Premium stream, an industry estimate",
+          "source": "https://royaltyexchange.com/blog/how-much-do-streaming-platforms-pay-per-stream",
+          "checked": "2026-12-09"
+        }
       },
-      "notes": []
+      "notes": [
+        {
+          "topic": "AI-generated music",
+          "text": "Tags fully AI-generated tracks and leaves fraudulent streams out of royalty payments. Says over half of new daily uploads were fully AI-generated in June 2026.",
+          "source": "https://techcrunch.com/2026/07/21/music-streamer-deezer-says-more-than-50-of-daily-uploads-are-ai-generated/",
+          "checked": "2026-12-09"
+        }
+      ]
     },
     {
       "id": "youtube-music",
       "name": "YouTube Music",
       "automated": false,
-      "apiNote": "No official API.",
+      "apiNote": "No official API. UK price not confirmed: no current official or recent source found.",
       "values": {
         "price": null,
-        "quality": null
+        "quality": {
+          "value": 1,
+          "text": "Lossy only: up to 256 kbps AAC on the High setting, no lossless option",
+          "source": "https://www.techradar.com/audio/audio-streaming/youtube-music-review",
+          "checked": "2026-12-09"
+        },
+        "payout": {
+          "value": 0.0015,
+          "text": "$0.001 to $0.002, an industry estimate; includes ad-supported plays",
+          "source": "https://royaltyexchange.com/blog/how-much-do-streaming-platforms-pay-per-stream",
+          "checked": "2026-12-09"
+        }
       },
       "notes": []
     },
@@ -141,10 +225,33 @@
       "automated": false,
       "apiNote": "API is partner-only.",
       "values": {
-        "price": null,
-        "quality": null
+        "price": {
+          "value": 12.99,
+          "text": "£12.99 a month (Studio, monthly), or £10.83 a month paid yearly",
+          "source": "https://www.qobuz.com/gb-en/music/streaming/offers/studio",
+          "checked": "2026-12-09"
+        },
+        "quality": {
+          "value": 4,
+          "text": "Hi-res FLAC up to 24-bit/192 kHz",
+          "source": "https://www.qobuz.com/gb-en/music/streaming/offers/studio",
+          "checked": "2026-12-09"
+        },
+        "payout": {
+          "value": 0.01873,
+          "text": "$0.01873, Qobuz's own published average for the year to March 2024, checked by an independent auditor",
+          "source": "https://www.whathifi.com/streaming-entertainment/music-streaming/qobuz-reveals-average-payout-per-stream-and-claims-it-is-higher-than-rivals",
+          "checked": "2026-12-09"
+        }
       },
-      "notes": []
+      "notes": [
+        {
+          "topic": "Artist pay",
+          "text": "The only platform found that publishes an audited average payout per stream. Says about 70% of its revenue goes to rights holders.",
+          "source": "https://www.whathifi.com/streaming-entertainment/music-streaming/qobuz-reveals-average-payout-per-stream-and-claims-it-is-higher-than-rivals",
+          "checked": "2026-12-09"
+        }
+      ]
     },
     {
       "id": "amazon-music",
@@ -152,8 +259,24 @@
       "automated": false,
       "apiNote": "API is in closed beta.",
       "values": {
-        "price": null,
-        "quality": null
+        "price": {
+          "value": 12.99,
+          "text": "£12.99 a month (Unlimited Individual), or £11.99 for Prime members",
+          "source": "https://www.amazon.co.uk/music/i/faq",
+          "checked": "2026-12-09"
+        },
+        "quality": {
+          "value": 4,
+          "text": "Ultra HD up to 24-bit/192 kHz on Unlimited, not on the Prime-included tier",
+          "source": "https://www.amazon.co.uk/b?ie=UTF8&node=3022219031",
+          "checked": "2026-12-09"
+        },
+        "payout": {
+          "value": 0.004,
+          "text": "About $0.004, an industry estimate; higher for Unlimited subscriber streams, under $0.001 for Prime or free plays",
+          "source": "https://royaltyexchange.com/blog/how-much-do-streaming-platforms-pay-per-stream",
+          "checked": "2026-12-09"
+        }
       },
       "notes": []
     },

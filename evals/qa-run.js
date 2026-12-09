@@ -1,5 +1,5 @@
 // Evals for the Q&A: do answers stick to the sourced facts, cite them, and say so when there is no fact?
-// This calls the model and costs money (about 25p for all cases on the default model), so it never runs in CI.
+// This calls the model and costs money (about 30p for all cases on the default model), so it never runs in CI.
 //   npm run evals:qa -- --yes        call the model, save raw responses, grade
 //   npm run evals:qa -- --regrade    grade the saved responses again, no model call
 //   npm run evals:qa -- --yes --limit 3
