@@ -1,11 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { compareLibrary, uniqueTracks } from '../../src/compare.js';
+import { compareLibrary, uniqueTracks, normaliseIsrc } from '../../src/compare.js';
 
 const library = {
-  liked: [{ title: 'Heroes', artists: ['David Bowie'], durationMs: 371000, isrc: 'X1' }],
+  liked: [{ title: 'Heroes', artists: ['David Bowie'], durationMs: 371000, isrc: 'GBAAA0000001' }],
   playlists: [{ name: 'Mix', tracks: [
-    { title: 'Heroes', artists: ['David Bowie'], durationMs: 371000, isrc: 'X1' },
+    { title: 'Heroes', artists: ['David Bowie'], durationMs: 371000, isrc: 'GBAAA0000001' },
     { title: 'Creep', artists: ['Radiohead'], durationMs: 238000, isrc: null },
   ] }],
 };
@@ -18,7 +18,7 @@ test('tracks in several places are checked once', () => {
 
 test('falls back to text search when there is no ISRC match', async () => {
   const target = {
-    byIsrc: async (isrc) => (isrc === 'X1' ? [{ title: 'Heroes', artists: ['David Bowie'], isrc: 'X1' }] : []),
+    byIsrc: async (isrc) => (isrc === 'GBAAA0000001' ? [{ title: 'Heroes', artists: ['David Bowie'], isrc: 'GBAAA0000001' }] : []),
     search: async () => [{ title: 'Creep - Live', artists: ['Radiohead'], durationMs: 250000 }],
   };
   const r = await compareLibrary(library, target);
@@ -42,7 +42,7 @@ test('Tidal JSON:API responses become plain tracks with artist names', async () 
 
 test('a failed lookup marks the track and the run carries on', async () => {
   const target = {
-    byIsrc: async (isrc) => { if (isrc === 'X1') throw new Error('boom'); return []; },
+    byIsrc: async (isrc) => { if (isrc === 'GBAAA0000001') throw new Error('boom'); return []; },
     search: async () => { throw new Error('search down'); },
   };
   const r = await compareLibrary(library, target);
@@ -76,4 +76,18 @@ test('Tidal search sends the query as filter[query] and reads hits from data[0]'
   const tracks = await tidal.search('Velvet Night  Sienna Rose');
   assert.equal(searchUrl.searchParams.get('filter[query]'), 'Velvet Night Sienna Rose');
   assert.equal(tracks[0].title, 'Velvet Night');
+});
+
+test('lower-case ISRCs from Spotify are upper-cased before lookup, and invalid ones skipped', async () => {
+  assert.equal(normaliseIsrc('ushm81438869'), 'USHM81438869');
+  assert.equal(normaliseIsrc('US-HM8-14-38869'), 'USHM81438869');
+  assert.equal(normaliseIsrc('nonsense'), null);
+  const looked = [];
+  const target = {
+    byIsrc: async (isrc) => { looked.push(isrc); return [{ title: 'Space', artists: ['Barney Artist'], isrc }]; },
+    search: async () => [],
+  };
+  const r = await compareLibrary({ liked: [{ title: 'Space', artists: ['Barney Artist'], durationMs: 200000, isrc: 'ushm81438869' }], playlists: [] }, target);
+  assert.deepEqual(looked, ['USHM81438869']);
+  assert.equal(r.counts.exact, 1);
 });

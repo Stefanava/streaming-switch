@@ -15,6 +15,13 @@ export function uniqueTracks(library) {
 
 const RANK = ['exact', 'likely', 'needs_review', 'missing'];
 
+// Spotify sometimes returns ISRCs in lower case (or with hyphens), which Tidal rejects with a 400.
+// An ISRC is 12 letters and digits; anything else is treated as missing, so text search is used.
+export function normaliseIsrc(isrc) {
+  const s = String(isrc ?? '').replace(/[-\s]/g, '').toUpperCase();
+  return /^[A-Z]{2}[A-Z0-9]{3}\d{7}$/.test(s) ? s : null;
+}
+
 // target: { byIsrc(isrc), search(query) } returning candidate tracks.
 // done: results from an earlier, interrupted run, keyed by track key, which are reused instead of re-checked.
 // onResult: called after each newly checked track, so the caller can save progress.
@@ -37,11 +44,12 @@ export async function compareLibrary(library, target, { onProgress = () => {}, o
       continue;
     }
     try {
-      const candidates = t.isrc ? await target.byIsrc(t.isrc) : [];
-      match = bestMatch(t, candidates);
+      const isrc = normaliseIsrc(t.isrc);
+      const candidates = isrc ? await target.byIsrc(isrc) : [];
+      match = bestMatch({ ...t, isrc }, candidates);
       if (match.grade !== 'exact') {
         try {
-          const fallback = bestMatch(t, await target.search(`${t.title} ${t.artists[0] ?? ''}`.trim()));
+          const fallback = bestMatch({ ...t, isrc: normaliseIsrc(t.isrc) }, await target.search(`${t.title} ${t.artists[0] ?? ''}`.trim()));
           if (RANK.indexOf(fallback.grade) < RANK.indexOf(match.grade)) match = fallback;
         } catch (err) {
           if (match.grade === 'missing') error = err.message;
