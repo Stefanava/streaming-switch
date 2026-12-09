@@ -98,3 +98,8 @@ fieldset.choose summary { cursor:pointer; font-size:14px; font-weight:500; min-h
 .undo-confirm { display:flex; flex-direction:column; gap:10px; align-items:flex-start; }
 button.danger { background:#9E2A12; border-color:#9E2A12; color:#fff; font-weight:600; }
 .undo-detail ul li { display:list-item; border:0; padding:2px 0; } .undo-detail ul { max-height:220px; overflow:auto; }
+.sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+.steps a.locked { color:var(--muted); cursor:not-allowed; opacity:.7; }
+.steps a.locked .dot { background:var(--line-soft); color:var(--muted); }
+.button.locked { opacity:.55; cursor:not-allowed; pointer-events:auto; }
+.next #to-switch-why:empty { display:none; }

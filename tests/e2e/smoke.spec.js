@@ -2,10 +2,30 @@
 // until you agree. The server here has switching turned off, so nothing can reach an account.
 import { test, expect } from '@playwright/test';
 
+// Steps open in order, so tests get to a later step the way a person would.
+async function toMusic(page) {
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Check my music' }).click();
+  await expect(page.locator('[data-step="music"]')).toHaveAttribute('aria-current', 'step');
+}
+async function makeEveryCall(page) {
+  for (const li of await page.locator('#review-list li, #album-review-list li').all()) {
+    const btn = li.getByRole('button', { name: 'Close enough' });
+    if ((await btn.getAttribute('aria-pressed')) !== 'true' && (await li.getByRole('button', { name: 'Not the same' }).getAttribute('aria-pressed')) !== 'true') await btn.click();
+  }
+}
+
 test('compare platforms is the first step and touches nothing', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('[data-step="compare"]')).toHaveAttribute('aria-current', 'step');
   await expect(page.locator('[data-stage="music"]')).toBeHidden();
+  // Later steps are locked until you've done the one before.
+  await expect(page.locator('[data-step="music"]')).toHaveAttribute('aria-disabled', 'true');
+  await expect(page.locator('[data-step="switch"]')).toHaveAttribute('aria-disabled', 'true');
+  await page.locator('[data-step="switch"]').click({ force: true }); // force: it's disabled, which is the point
+  await expect(page.locator('[data-step="compare"]')).toHaveAttribute('aria-current', 'step');
+  await page.goto('/#switch');
+  await expect(page.locator('[data-step="compare"]')).toHaveAttribute('aria-current', 'step');
   await expect(page.locator('#platform-table tbody tr')).toHaveCount(8);
   // Payout figures are mostly estimates, so they're shown but have no weight slider.
   await expect(page.locator('#platform-table')).toContainText('an industry estimate');
@@ -18,7 +38,7 @@ test('compare platforms is the first step and touches nothing', async ({ page })
 });
 
 test('your calls update the overlap and are saved', async ({ page }) => {
-  await page.goto('/#music');
+  await toMusic(page);
   const call = page.locator('#summary [data-count="call"] .n');
   const before = Number(await call.textContent());
   expect(before).toBeGreaterThan(0);
@@ -33,8 +53,14 @@ test('your calls update the overlap and are saved', async ({ page }) => {
   await expect(page.locator('#kept-line')).toContainText("You'd keep");
 });
 
-test('switch shows a preview and adds nothing before you agree', async ({ page }) => {
-  await page.goto('/#switch');
+test('switch opens only after every call, then shows a preview and adds nothing before you agree', async ({ page }) => {
+  await toMusic(page);
+  await expect(page.locator('#to-switch')).toHaveAttribute('aria-disabled', 'true');
+  await expect(page.locator('#to-switch-why')).toContainText('first');
+  await makeEveryCall(page);
+  await expect(page.locator('#to-switch')).not.toHaveAttribute('aria-disabled', 'true');
+  await expect(page.locator('[data-step="switch"]')).not.toHaveAttribute('aria-disabled', 'true');
+  await page.locator('#to-switch').click();
   await expect(page.locator('#switch-heading')).toHaveText("Here's what switching would do");
   await expect(page.getByRole('button', { name: 'Switch: add to Tidal' })).toBeDisabled();
   await expect(page.locator('#switch-done')).toBeHidden();

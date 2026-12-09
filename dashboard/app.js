@@ -51,8 +51,7 @@ function renderCoverage() {
     el('tr', {}, el('td', {}, name), el('td', {}, String(s.total)), el('td', {}, `${pct(s.found, s.total)}%`), el('td', {}, String(s.review)), el('td', {}, String(s.missing)))));
   const unreadable = (results.library?.playlists ?? []).filter((p) => !p.owned).length;
   $('#unreadable').textContent = unreadable ? `${unreadable} followed playlists couldn't be read, because ${sourceName()} only lets personal apps read playlists you own or collaborate on.` : '';
-  const albumsLeft = Object.entries(albumSearch).filter(([id, a]) => a.grade === 'needs_review' && !decisions[`album:${id}`]).length;
-  $('#review-count').textContent = results.results.filter((r) => r.grade === 'needs_review' && !decisions[r.key]).length + albumsLeft || '';
+  $('#review-count').textContent = callsLeft() || '';
   renderPlatforms();
 }
 
@@ -60,6 +59,9 @@ const callButtons = (key) => el('div', { class: 'calls' },
   el('button', { type: 'button', 'aria-pressed': String(decisions[key] === 'accept'), onclick: () => decide(key, 'accept') }, 'Close enough'),
   ' ',
   el('button', { type: 'button', 'aria-pressed': String(decisions[key] === 'reject'), onclick: () => decide(key, 'reject') }, 'Not the same'));
+// Calls still to make in step 2: tracks and albums where only another version exists, not yet decided.
+const callsLeft = () => results.results.filter((r) => r.grade === 'needs_review' && !decisions[r.key]).length
+  + Object.entries(albumSearch).filter(([id, a]) => a.grade === 'needs_review' && !decisions[`album:${id}`]).length;
 const trackLabel = (r) => [el('strong', {}, r.title), ' ', el('span', { class: 'meta' }, `${r.artists.join(', ')} · in ${r.in.join(', ')}`)];
 
 function renderReview() {
@@ -85,7 +87,7 @@ function decide(key, value) {
   decisions[key] = decisions[key] === value ? undefined : value;
   store.set('decisions', decisions);
   saveDecisions();
-  renderReview(); renderAlbumReview(); renderCoverage(); renderMissing();
+  renderReview(); renderAlbumReview(); renderCoverage(); renderMissing(); updateNav();
 }
 function renderMissing() {
   $('#missing-list').replaceChildren(...results.results.filter((r) => effectiveGrade(r) === 'missing').map((r) => el('li', {}, ...trackLabel(r), r.reason && r.reason !== 'Not found' ? el('div', { class: 'meta' }, r.reason) : '')));
@@ -126,7 +128,7 @@ function renderPlatforms() {
   const table = el('table', {},
     el('thead', {}, el('tr', {}, el('th', {}, 'Platform'), ranking ? el('th', {}, 'Your score') : '', ...factors.factors.filter((f) => !f.fromUser).map((f) => el('th', {}, f.label)), el('th', {}, 'Friends on it'), el('th', {}, 'Notes (sourced)'), ranking ? el('th', {}, 'Rule out') : '')),
     el('tbody', {}, ...rows.map((p) => el('tr', {},
-      el('td', { class: 'name' }, el('strong', {}, p.name), p.id === targetId() ? el('div', {}, el('a', { href: '#music', class: 'check-link' }, 'Check my music'))
+      el('td', { class: 'name' }, el('strong', {}, p.name), p.id === targetId() ? el('div', {}, el('a', { href: '#music', class: 'check-link', onclick: () => store.set('checked', targetId()) }, 'Check my music'))
         : el('div', { class: 'note' }, p.isSource ? 'Your current library' : p.apiNote ? `Music check not available yet. ${p.apiNote}` : 'Music check not available yet')),
       ranking ? el('td', { class: 'score' }, sc[p.id].score === null ? el('span', { class: 'unknown' }, 'not enough data') : String(sc[p.id].score)) : '',
       ...factors.factors.filter((f) => !f.fromUser).map((f) => el('td', {}, fmt(p, f))),
@@ -165,9 +167,34 @@ $('#ask-form').addEventListener('submit', async (e) => {
 });
 
 // Steps. Each step is its own view; calls made in step 2 are kept, so going back loses nothing.
+// A step opens only once the one before it is done: Your music after you pick a platform to check in step 1,
+// Switch once every call in step 2 is made. A locked step can't be reached from the nav or by typing its address.
 const STEPS = ['compare', 'music', 'switch'];
+const LOCKED_WHY = { music: 'Pick a platform to check in step 1 first', switch: 'Make every call in step 2 first' };
+const unlocked = (step) => step === 'compare' || (store.get('checked') === targetId() && (step === 'music' || callsLeft() === 0));
+function updateNav() {
+  for (const a of document.querySelectorAll('[data-step]')) {
+    const open = unlocked(a.dataset.step);
+    a.classList.toggle('locked', !open);
+    if (open) { a.removeAttribute('aria-disabled'); a.removeAttribute('title'); } else { a.setAttribute('aria-disabled', 'true'); a.title = LOCKED_WHY[a.dataset.step]; }
+    a.querySelector('.why')?.remove();
+    if (!open) a.append(el('span', { class: 'why sr-only' }, ` (locked: ${LOCKED_WHY[a.dataset.step].toLowerCase()})`));
+  }
+  const left = callsLeft();
+  const go = $('#to-switch');
+  go.classList.toggle('locked', left > 0);
+  if (left) go.setAttribute('aria-disabled', 'true'); else go.removeAttribute('aria-disabled');
+  const albums = Object.entries(albumSearch).filter(([id, x]) => x.grade === 'needs_review' && !decisions[`album:${id}`]).length;
+  const split = albums ? ` (${left - albums} ${left - albums === 1 ? 'track' : 'tracks'}, ${albums} ${albums === 1 ? 'album' : 'albums'})` : '';
+  $('#to-switch-why').textContent = left ? `Make the ${left} ${left === 1 ? 'call' : 'calls'} below first${split}. Anything you say isn't the same stays on ${sourceName()} only.` : '';
+}
+// Locked links do nothing when clicked.
+document.addEventListener('click', (e) => { if (e.target.closest('a[aria-disabled="true"]')) e.preventDefault(); });
 function showStep() {
-  const step = STEPS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'compare';
+  let step = STEPS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'compare';
+  while (!unlocked(step)) step = STEPS[STEPS.indexOf(step) - 1]; // fall back to the furthest step that's open
+  if (location.hash && location.hash.slice(1) !== step) history.replaceState(null, '', `#${step}`);
+  updateNav();
   for (const s of document.querySelectorAll('[data-stage]')) s.hidden = s.dataset.stage !== step;
   for (const a of document.querySelectorAll('[data-step]')) {
     const i = STEPS.indexOf(a.dataset.step);
