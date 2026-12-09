@@ -56,10 +56,11 @@ if (onePlaylist) {
 }
 await writeFile('data/migration-plan.json', JSON.stringify(plan, null, 2));
 const c = plan.counts;
+const of = (n, skipped) => `${n} of ${n + skipped} (${n + skipped ? Math.round((n / (n + skipped)) * 100) : 0}%)`;
 console.log(`Plan saved to data/migration-plan.json:
-  ${c.playlists} playlists, ${c.playlistTracks} tracks (${c.playlistTracksSkipped} not on Tidal or not accepted)
-  ${c.liked} liked songs (${c.likedSkipped} skipped)
-  ${c.albums} saved albums (${c.albumsSkipped} not found by barcode)
+  Playlist tracks: ${of(c.playlistTracks, c.playlistTracksSkipped)}, across ${c.playlists} playlists
+  Liked songs: ${of(c.liked, c.likedSkipped)}
+  Saved albums: ${of(c.albums, c.albumsSkipped)}
   Not copied: ${plan.notCopied.playlists.length} playlists you follow but don't own, and ${plan.notCopied.artists} followed artists.`);
 
 if (!apply) {
