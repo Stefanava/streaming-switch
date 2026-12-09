@@ -5,7 +5,7 @@ Decide which music streaming platform suits you before you move: see what you'd 
 ## Summary
 
 - **What it does now:** exports your Spotify library, checks every track against Tidal's catalogue, and shows the result in a local dashboard. Each track is an exact match (same ISRC), a likely match, needs review (only a live, remix, edit or other version exists), or missing. You confirm or reject the uncertain ones. A platforms table compares 8 services on facts with sources, with an optional ranking from weights you set.
-- **Status:** first prototype. Matcher, dashboard and tests work on sample data. The Spotify and Tidal scripts are written but not yet run against the real APIs.
+- **Status:** first prototype, run on a real library: of 1,394 tracks, 1,331 matched Tidal exactly by ISRC, 28 likely, 7 need review and 28 are missing.
 - **Read-only:** nothing is changed on any account. Migration comes next.
 - **Architecture:** local Node scripts and a static page, no server or database. See [docs/architecture.md](docs/architecture.md).
 - **Key decisions:** Spotify and Tidal first, ethics as cited facts only. See [docs/decisions/](docs/decisions/).
@@ -32,7 +32,7 @@ npm run dashboard
 
 ```bash
 npm test                   # unit tests: matcher, comparison, Tidal response parsing
-npm run evals              # 15 hand-labelled tricky matches (live, remix, covers, same title by another band)
+npm run evals              # 21 hand-labelled tricky matches, 6 of them from a real library run
 npx playwright install chromium && npm run test:e2e   # dashboard loads and review decisions update the counts
 ```
 

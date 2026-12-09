@@ -16,8 +16,10 @@ export function parseTitle(raw = '') {
   let title = stripAccents(raw.toLowerCase());
   const tags = new Set();
   const take = (chunk) => {
-    const c = chunk.toLowerCase();
+    const c = chunk.toLowerCase().trim();
     if (/\bfeat\.?\b|\bft\.?\b|\bwith\b/.test(c)) return true;
+    // "Original Mix" and "Original Version" mean the standard track, common in dance music.
+    if (/^original( mix| version)?$/.test(c)) return true;
     let found = false;
     for (const w of VERSION_WORDS) {
       if (new RegExp(`\\b${w.replace(/'/g, "'")}\\b`).test(c)) { tags.add(normaliseTag(w)); found = true; }
@@ -51,7 +53,7 @@ const artistsOverlap = (a = [], b = []) => {
 };
 
 // source/candidate: { title, artists: [string], durationMs, isrc }
-export function gradeCandidate(source, candidate, { durationToleranceMs = 3000 } = {}) {
+export function gradeCandidate(source, candidate, { durationToleranceMs = 5000 } = {}) {
   if (source.isrc && candidate.isrc && source.isrc.toUpperCase() === candidate.isrc.toUpperCase()) {
     return { grade: 'exact', reason: 'Same ISRC' };
   }

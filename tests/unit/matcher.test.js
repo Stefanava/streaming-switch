@@ -42,3 +42,11 @@ test('ISO durations convert to milliseconds', () => {
   assert.equal(isoDurationToMs('PT3M45S'), 225000);
   assert.equal(isoDurationToMs('PT1H2M3.5S'), 3723500);
 });
+
+test('"Original Mix" is the standard track, not a remix', () => {
+  assert.deepEqual(parseTitle('Medicine - Original Mix'), { title: 'medicine', tags: [] });
+});
+
+test('a few seconds difference between catalogues is still the same recording', () => {
+  assert.equal(gradeCandidate({ title: 'Last Nite', artists: ['The Strokes'], durationMs: 193000 }, { title: 'Last Nite', artists: ['The Strokes'], durationMs: 197000 }).grade, 'likely');
+});

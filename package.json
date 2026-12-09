@@ -10,7 +10,8 @@
     "export:spotify": "node src/spotify-export.js",
     "compare:tidal": "node src/compare-tidal.js",
     "dashboard": "node src/serve.js",
-    "tidal:search": "node src/tidal-search.js"
+    "tidal:search": "node src/tidal-search.js",
+    "regrade": "node src/regrade.js"
   },
   "devDependencies": {
     "@playwright/test": "^1.49.0"

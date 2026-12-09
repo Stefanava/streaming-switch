@@ -29,6 +29,13 @@ export async function compareLibrary(library, target, { onProgress = () => {}, o
     }
     let match;
     let error = null;
+    if (!t.title?.trim()) {
+      const result = { key: t.key, title: '(no title)', artists: t.artists, in: t.in, grade: 'missing', reason: 'No title on Spotify, probably a local file or a removed track', candidate: null };
+      results.push(result);
+      await onResult(result);
+      onProgress(i + 1, tracks.length, false);
+      continue;
+    }
     try {
       const candidates = t.isrc ? await target.byIsrc(t.isrc) : [];
       match = bestMatch(t, candidates);
@@ -44,7 +51,7 @@ export async function compareLibrary(library, target, { onProgress = () => {}, o
       match = { grade: 'missing', reason: 'Lookup failed', candidate: null };
       error = err.message;
     }
-    const result = { key: t.key, title: t.title, artists: t.artists, album: t.album, in: t.in, isrc: t.isrc, grade: match.grade, reason: error ? `Not checked properly: ${error}` : match.reason, candidate: match.candidate, ...(error ? { error: true } : {}) };
+    const result = { key: t.key, title: t.title, artists: t.artists, album: t.album, durationMs: t.durationMs, in: t.in, isrc: t.isrc, grade: match.grade, reason: error ? `Not checked properly: ${error}` : match.reason, candidate: match.candidate, ...(error ? { error: true } : {}) };
     results.push(result);
     await onResult(result);
     onProgress(i + 1, tracks.length, false);
