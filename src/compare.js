@@ -1,5 +1,5 @@
 // Checks each track in the library against a target catalogue and grades the matches.
-import { bestMatch } from './matcher.js';
+import { bestMatch, gradeCandidate } from './matcher.js';
 
 export function uniqueTracks(library) {
   const seen = new Map();
@@ -30,7 +30,10 @@ export async function compareLibrary(library, target, { onProgress = () => {}, o
   const results = [];
   for (const [i, t] of tracks.entries()) {
     if (done[t.key]) {
-      results.push({ ...done[t.key], in: t.in });
+      // Saved results are re-graded with the current matcher, so a matcher fix applies without new API calls.
+      const prev = { ...done[t.key], in: t.in, durationMs: done[t.key].durationMs ?? t.durationMs };
+      if (prev.candidate && prev.grade !== 'exact') Object.assign(prev, gradeCandidate(prev, prev.candidate));
+      results.push(prev);
       onProgress(i + 1, tracks.length, true);
       continue;
     }

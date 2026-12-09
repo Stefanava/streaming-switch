@@ -91,3 +91,12 @@ test('lower-case ISRCs from Spotify are upper-cased before lookup, and invalid o
   assert.deepEqual(looked, ['USHM81438869']);
   assert.equal(r.counts.exact, 1);
 });
+
+test('results saved by an earlier run are re-graded with the current matcher', async () => {
+  const t = { title: 'Medicine - Original Mix', artists: ['X'], durationMs: 300000, isrc: null };
+  const key = 'Medicine - Original Mix|X';
+  const done = { [key]: { key, title: t.title, artists: t.artists, grade: 'needs_review', reason: 'old', candidate: { title: 'Medicine', artists: ['X'], durationMs: 300000 } } };
+  const target = { byIsrc: async () => [], search: async () => { throw new Error('should not call the API'); } };
+  const r = await compareLibrary({ liked: [t], playlists: [] }, target, { done });
+  assert.equal(r.results[0].grade, 'likely');
+});
