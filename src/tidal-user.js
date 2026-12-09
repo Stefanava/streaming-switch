@@ -92,17 +92,20 @@ export function createTidalWriter({ token, countryCode = 'GB', fetchImpl = fetch
   const items = (type, ids) => ({ data: ids.map((id) => ({ type, id })) });
   // Tidal refuses a whole batch (409) if any item is already in the collection, for example liked on
   // Tidal before, or added by an earlier run. Then add one at a time and skip the ones already there.
+  // Returns exactly which ids were new, for the receipt: undo removes only those, never what you already had.
   async function addToCollection(path, type, ids) {
     try {
-      return await post(path, items(type, ids));
+      await post(path, items(type, ids));
+      return { added: [...ids], alreadyThere: 0 };
     } catch (err) {
       if (err.status !== 409) throw err;
+      const added = [];
       let already = 0;
       for (const id of ids) {
-        try { await post(path, items(type, [id])); } catch (e) { if (e.status === 409) already++; else throw e; }
+        try { await post(path, items(type, [id])); added.push(id); } catch (e) { if (e.status === 409) already++; else throw e; }
       }
       log(`${already} of ${ids.length} already in the collection`);
-      return { alreadyThere: already };
+      return { added, alreadyThere: already };
     }
   }
   return {

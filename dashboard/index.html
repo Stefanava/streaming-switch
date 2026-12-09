@@ -95,7 +95,7 @@
     </section>
     <section class="split" id="switch-preview">
       <div class="card wide">
-        <h2>What would be added to <span class="target-name">Tidal</span></h2>
+        <h2>What to add to <span class="target-name">Tidal</span></h2>
         <div id="plan" aria-live="polite"></div>
         <p class="note">Uses your calls from step 2. Nothing is deleted or changed on Spotify or Tidal: this only adds. New playlists are unlisted.</p>
       </div>
@@ -111,7 +111,12 @@
     <section id="switch-done" class="card" hidden>
       <h2>Added to <span class="target-name">Tidal</span></h2>
       <div id="done-counts" class="counts"></div>
-      <p class="note">Change a call later? Running Switch again adds only what's new.</p>
+      <p class="note">Change a call later? Running Switch again adds only what's new. Changed your mind? Undo it below.</p>
+    </section>
+    <section id="undo" class="card" hidden>
+      <h2>Undo a switch</h2>
+      <p class="note">Each switch keeps a receipt of exactly what it added. Undo removes only that: anything you already had stays.</p>
+      <ul id="undo-list" class="list"></ul>
     </section>
   </div>
 </main>

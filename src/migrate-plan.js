@@ -55,7 +55,10 @@ export function buildPlan(library, results, decisions = {}, albumMatches = {}, a
     playlists: library.playlists.filter((p) => !p.owned).map((p) => p.name),
     artists: (library.artists ?? []).length,
   };
-  const counts = {
+  return { createdAt: new Date().toISOString(), counts: countsOf(playlists, liked, albums), playlists, liked, albums, notCopied };
+}
+
+const countsOf = (playlists, liked, albums) => ({
     playlists: playlists.length,
     playlistTracks: playlists.reduce((n, p) => n + p.tidalIds.length, 0),
     playlistTracksSkipped: playlists.reduce((n, p) => n + p.skipped.length, 0),
@@ -63,8 +66,15 @@ export function buildPlan(library, results, decisions = {}, albumMatches = {}, a
     likedSkipped: liked.skipped.length,
     albums: albums.tidalIds.length,
     albumsSkipped: albums.skipped.length,
-  };
-  return { createdAt: new Date().toISOString(), counts, playlists, liked, albums, notCopied };
+});
+
+// Keeps only what the person chose to copy: { playlists: 'all' | [spotifyId], liked: bool, albums: bool }.
+export function selectPlan(plan, selection) {
+  const none = { tidalIds: [], skipped: [] };
+  const playlists = selection.playlists === 'all' ? plan.playlists : plan.playlists.filter((p) => (selection.playlists ?? []).includes(p.spotifyId));
+  const liked = selection.liked ? plan.liked : none;
+  const albums = selection.albums ? plan.albums : none;
+  return { ...plan, playlists, liked, albums, counts: countsOf(playlists, liked, albums) };
 }
 
 // Splits ids into the batches Tidal accepts (at most 50 per request).

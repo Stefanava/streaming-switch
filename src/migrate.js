@@ -4,6 +4,9 @@
 // npm run migrate -- --apply            does it (asks you to sign in to Tidal)
 // npm run migrate -- --apply --playlist "Name"   one playlist only, to try it first
 // npm run migrate -- --apply --only liked        just liked songs (or playlists, or albums)
+// npm run migrate -- --apply --selection file.json   what the dashboard's Switch step chose
+//
+// Every --apply run saves a receipt of exactly what it added to data/switch-receipts.json, so it can be undone.
 //
 // Uses your review decisions from data/review-decisions.json, which the dashboard saves as you make them.
 import { readFile, writeFile } from 'node:fs/promises';
@@ -11,7 +14,8 @@ import { existsSync } from 'node:fs';
 import crypto from 'node:crypto';
 import { loadEnv, need } from './env.js';
 import { createTidalClient } from './tidal.js';
-import { buildPlan } from './migrate-plan.js';
+import { buildPlan, selectPlan } from './migrate-plan.js';
+import { readReceipts, writeReceipts } from './receipts.js';
 import { gradeAlbum } from './album-match.js';
 import { signIn, createTidalWriter } from './tidal-user.js';
 import { applyPlan } from './migrate-apply.js';
@@ -69,12 +73,14 @@ if (toSearch.length && (!only || only === 'albums')) {
   console.log();
 }
 const plan = buildPlan(library, results, decisions, albumMatches, albumSearch);
-if (onePlaylist) {
-  plan.playlists = plan.playlists.filter((p) => p.name === onePlaylist);
-  if (!plan.playlists.length) throw new Error(`No owned playlist called "${onePlaylist}"`);
-}
 await writeFile('data/migration-plan.json', JSON.stringify(plan, null, 2));
-const c = plan.counts;
+const selectionFile = arg('--selection');
+const selection = selectionFile ? JSON.parse(await readFile(selectionFile, 'utf8'))
+  : onePlaylist ? { playlists: plan.playlists.filter((p) => p.name === onePlaylist).map((p) => p.spotifyId), liked: false, albums: false }
+  : only ? { playlists: only === 'playlists' ? 'all' : [], liked: only === 'liked', albums: only === 'albums' } : null;
+if (onePlaylist && !selection.playlists.length) throw new Error(`No owned playlist called "${onePlaylist}"`);
+const chosen = selection ? selectPlan(plan, selection) : plan;
+const c = chosen.counts;
 const of = (n, skipped) => `${n} of ${n + skipped} (${n + skipped ? Math.round((n / (n + skipped)) * 100) : 0}%)`;
 console.log(`Plan saved to data/migration-plan.json:
   Playlist tracks: ${of(c.playlistTracks, c.playlistTracksSkipped)}, across ${c.playlists} playlists
@@ -91,14 +97,21 @@ if (!apply) {
 // batches again, which is safe: playlists skip duplicates, and items already in your collection are skipped.
 const PROGRESS = 'data/migration-progress.json';
 const hash = (x) => crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
-const hashes = { playlists: hash(plan.playlists), liked: hash(plan.liked), albums: hash(plan.albums) };
+const hashes = { liked: hash(plan.liked), albums: hash(plan.albums) };
 const progress = await readJson(PROGRESS, {});
 const before = progress.hashes ?? {};
-if (before.playlists && before.playlists !== hashes.playlists) for (const p of Object.values(progress.playlists ?? {})) p.batchesDone = 0;
+// Playlists are checked one by one in applyPlan. Liked songs and albums start again if they changed.
 for (const k of ['liked', 'albums']) if (before[k] && before[k] !== hashes[k] && progress[k]) progress[k].batchesDone = 0;
 delete progress.planHash;
-progress.hashes = onePlaylist ? { ...before, liked: hashes.liked, albums: hashes.albums } : hashes;
+progress.hashes = { liked: hashes.liked, albums: hashes.albums };
 const token = await signIn({ clientId: need('TIDAL_CLIENT_ID'), redirectUri: process.env.TIDAL_REDIRECT_URI || 'http://127.0.0.1:8889/callback' });
 const writer = createTidalWriter({ token, countryCode });
-await applyPlan(plan, writer, progress, (p) => writeFile(PROGRESS, JSON.stringify(p, null, 2)), { only: onePlaylist ? 'playlists' : only });
+const receipts = await readReceipts();
+const receipt = { id: new Date().toISOString(), playlists: [], liked: [], albums: [] };
+receipts.push(receipt);
+const save = async (p) => { await writeFile(PROGRESS, JSON.stringify(p, null, 2)); await writeReceipts(receipts); };
+await save(progress);
+await applyPlan(chosen, writer, progress, save, { receipt });
+receipt.finishedAt = new Date().toISOString();
+await writeReceipts(receipts);
 console.log('Done. New playlists are unlisted, so only you can find them until you change that in Tidal.');

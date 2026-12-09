@@ -38,7 +38,10 @@ test('switch shows a preview and adds nothing before you agree', async ({ page }
   await expect(page.locator('#switch-heading')).toHaveText("Here's what switching would do");
   await expect(page.getByRole('button', { name: 'Switch: add to Tidal' })).toBeDisabled();
   await expect(page.locator('#switch-done')).toBeHidden();
+  // Opening Switch directly still loads the preview (or says there isn't one yet).
+  await expect(page.locator('#plan')).not.toContainText('Working out', { timeout: 10000 });
   expect((await page.request.post('/switch', { data: { agree: true } })).status()).toBe(503);
+  expect((await page.request.post('/undo', { data: { agree: true, id: 'x' } })).status()).toBe(503);
 });
 
 test('Q&A says when it is not set up, without calling the model', async ({ page }) => {

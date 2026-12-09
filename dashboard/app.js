@@ -175,61 +175,130 @@ function showStep() {
 }
 // Moving between steps puts focus at the top of the new step, so screen readers start there.
 addEventListener('hashchange', () => { showStep(); $('#main').focus({ preventScroll: true }); scrollTo(0, 0); });
-showStep();
 
 // Switch. The preview is a fresh dry run with your current calls. Nothing is added until you agree and press Switch;
 // the results only appear after that. The server runs the same add-only migration as npm run migrate -- --apply.
 const job = (path, body) => fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body ?? {}) })
   .then(async (r) => ({ ok: r.ok, body: await r.json().catch(() => ({})) })).catch(() => ({ ok: false, body: { error: 'Could not reach the server.' } }));
-async function waitForJob() {
+async function waitForJob(out = $('#switch-status')) {
   for (;;) {
     const s = await fetch('switch').then((r) => r.json()).catch(() => ({ state: 'failed', error: 'Could not reach the server.' }));
     if (s.state !== 'running') return s;
-    $('#switch-status').textContent = s.step || 'Working...';
+    out.textContent = s.step || 'Working...';
     await new Promise((r) => setTimeout(r, 1500));
   }
 }
-const planRows = (c) => [
-  ['Your playlists', `${c.playlists} playlists, ${c.playlistTracks} tracks`, c.playlistTracksSkipped],
-  ['Liked songs', `${c.liked} tracks`, c.likedSkipped],
-  ['Saved albums', `${c.albums} albums`, c.albumsSkipped],
-];
-let planCounts = null;
+// What to copy. Everything by default; untick parts, or pick one small playlist to try it first.
+let plan = null;
+const chosen = { playlists: new Set(), liked: true, albums: true };
+const everything = () => plan && chosen.liked && chosen.albums && chosen.playlists.size === plan.playlists.length;
+function selectionCounts() {
+  const pls = plan.playlists.filter((p) => chosen.playlists.has(p.spotifyId));
+  return { playlists: pls.length, playlistTracks: pls.reduce((n, p) => n + p.tidalIds.length, 0), playlistSkipped: pls.reduce((n, p) => n + p.skipped.length, 0),
+    liked: chosen.liked ? plan.liked.tidalIds.length : 0, likedSkipped: chosen.liked ? plan.liked.skipped.length : 0,
+    albums: chosen.albums ? plan.albums.tidalIds.length : 0, albumsSkipped: chosen.albums ? plan.albums.skipped.length : 0 };
+}
+const box = (label, checked, onchange, extra = {}) => el('label', { class: 'check' }, el('input', { type: 'checkbox', ...(checked ? { checked: '' } : {}), onchange, ...extra }), label);
+function renderPlan() {
+  // Redrawn on every tick, so keep keyboard focus and the open playlist list where they were.
+  const inputs = () => [...$('#plan').querySelectorAll('input')];
+  const focused = inputs().indexOf(document.activeElement);
+  const open = $('#plan details')?.open;
+  const c = selectionCounts();
+  const t = targetName();
+  $('#plan').replaceChildren(
+    box('Copy everything', everything(), (e) => { const on = e.target.checked; chosen.liked = chosen.albums = on; chosen.playlists = new Set(on ? plan.playlists.map((p) => p.spotifyId) : []); renderPlan(); }, { id: 'copy-all' }),
+    el('fieldset', { class: 'choose' }, el('legend', {}, 'Or choose'),
+      box(`Liked songs (${plan.liked.tidalIds.length})`, chosen.liked, (e) => { chosen.liked = e.target.checked; renderPlan(); }),
+      box(`Saved albums (${plan.albums.tidalIds.length})`, chosen.albums, (e) => { chosen.albums = e.target.checked; renderPlan(); }),
+      el('details', {}, el('summary', {}, `Playlists: ${chosen.playlists.size} of ${plan.playlists.length} chosen`),
+        el('p', { class: 'note' }, 'Trying it out? Untick everything, then pick one small playlist.'),
+        el('div', { class: 'pl-list' }, ...plan.playlists.map((p) => box(`${p.name} (${p.tidalIds.length})`, chosen.playlists.has(p.spotifyId), (e) => { e.target.checked ? chosen.playlists.add(p.spotifyId) : chosen.playlists.delete(p.spotifyId); renderPlan(); }))))),
+    el('div', { class: 'scroll' }, el('table', {},
+      el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, 'Part'), el('th', { scope: 'col' }, 'Would add'), el('th', { scope: 'col' }, 'Left out'))),
+      el('tbody', {},
+        el('tr', {}, el('td', {}, 'Playlists'), el('td', {}, `${c.playlists} playlists, ${c.playlistTracks} tracks`), el('td', {}, `${c.playlistSkipped} not on ${t}`)),
+        el('tr', {}, el('td', {}, 'Liked songs'), el('td', {}, `${c.liked} tracks`), el('td', {}, `${c.likedSkipped} not on ${t}`)),
+        el('tr', {}, el('td', {}, 'Saved albums'), el('td', {}, `${c.albums} albums`), el('td', {}, `${c.albumsSkipped} not on ${t}`))))),
+    el('p', { class: 'note' }, `Not copied: ${plan.notCopied?.playlists?.length ?? 0} playlists you follow but don't own, and followed artists.`),
+  );
+  if (open) $('#plan details').open = true;
+  if (focused > -1) inputs()[focused]?.focus();
+  updateGo();
+}
 async function loadPreview() {
+  loadReceipts();
   if (!$('#switch-done').hidden) return;
   $('#plan').replaceChildren(el('p', { class: 'note' }, 'Working out what would be added, using your calls...'));
   const started = await job('plan');
   const s = started.ok ? await waitForJob() : null;
   if (s?.state === 'failed') $('#switch-status').textContent = s.error;
   else $('#switch-status').textContent = started.ok ? '' : started.body.error ?? '';
-  const plan = await fetch('plan.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
-  planCounts = plan?.counts ?? null;
-  if (!planCounts) return $('#plan').replaceChildren(el('p', { class: 'note' }, 'No preview yet. Run npm run migrate in the project folder, then come back.'));
-  $('#plan').replaceChildren(
-    el('div', { class: 'scroll' }, el('table', {},
-      el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, 'Part'), el('th', { scope: 'col' }, 'Would add'), el('th', { scope: 'col' }, 'Left out'))),
-      el('tbody', {}, ...planRows(planCounts).map(([part, add, left]) => el('tr', {}, el('td', {}, part), el('td', {}, add), el('td', {}, `${left} not on ${targetName()}`)))))),
-    el('p', { class: 'note' }, `Not copied: ${plan.notCopied?.playlists?.length ?? 0} playlists you follow but don't own, and followed artists.`),
-  );
-  updateGo();
+  plan = await fetch('plan.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  if (!plan?.counts) { plan = null; updateGo(); return $('#plan').replaceChildren(el('p', { class: 'note' }, 'No preview yet. Run npm run migrate in the project folder, then come back.')); }
+  if (!chosen.init) { chosen.playlists = new Set(plan.playlists.map((p) => p.spotifyId)); chosen.init = true; }
+  renderPlan();
 }
-const updateGo = () => { $('#switch-go').disabled = !($('#agree').checked && planCounts); };
+const nothingChosen = () => !plan || (!chosen.liked && !chosen.albums && !chosen.playlists.size);
+const updateGo = () => { $('#switch-go').disabled = !$('#agree').checked || nothingChosen(); };
 $('#agree').addEventListener('change', updateGo);
 $('#switch-go').addEventListener('click', async () => {
   $('#switch-go').disabled = true;
   $('#switch-status').textContent = `Starting. A ${targetName()} sign-in tab will open.`;
-  const started = await job('switch', { agree: true });
+  const c = selectionCounts();
+  const started = await job('switch', { agree: true, selection: { playlists: everything() ? 'all' : [...chosen.playlists], liked: chosen.liked, albums: chosen.albums } });
   if (!started.ok) { $('#switch-status').textContent = started.body.error ?? 'Could not start.'; return updateGo(); }
   const s = await waitForJob();
   if (s.state !== 'done') { $('#switch-status').textContent = s.error ?? 'Switch stopped.'; return updateGo(); }
   const of = (n, left) => `${n} of ${n + left} (${pct(n, n + left)}%)`;
   $('#done-counts').replaceChildren(...[
-    ['Playlist tracks', of(planCounts.playlistTracks, planCounts.playlistTracksSkipped)],
-    ['Liked songs', of(planCounts.liked, planCounts.likedSkipped)],
-    ['Albums', of(planCounts.albums, planCounts.albumsSkipped)],
-  ].map(([l, n]) => el('div', {}, el('div', { class: 'n' }, n), el('div', { class: 'l' }, l))));
+    ['Playlist tracks', of(c.playlistTracks, c.playlistSkipped)],
+    ['Liked songs', of(c.liked, c.likedSkipped)],
+    ['Albums', of(c.albums, c.albumsSkipped)],
+  ].filter((_, i) => [c.playlists, c.liked, c.albums][i]).map(([l, n]) => el('div', {}, el('div', { class: 'n' }, n), el('div', { class: 'l' }, l))));
   $('#switch-preview').hidden = true;
   $('#switch-done').hidden = false;
   $('#switch-heading').textContent = `Your library is on ${targetName()}`;
   $('#switch-status').textContent = '';
+  loadReceipts();
 });
+
+// Undo. Each switch keeps a receipt of what it added, and undo removes only that. The preview lists it all,
+// and nothing is removed until you tick the box and confirm.
+async function loadReceipts() {
+  const receipts = await fetch('receipts').then((r) => (r.ok ? r.json() : [])).catch(() => []);
+  $('#undo').hidden = !receipts.length;
+  $('#undo-list').replaceChildren(...receipts.map((r) => {
+    const when = r.legacy ? 'Before undo was added' : new Date(r.id).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
+    const what = `${r.playlists.length} playlists, ${r.liked} liked songs, ${r.albums} albums`;
+    if (r.undone) return el('li', {}, el('div', {}, el('strong', {}, when), el('div', { class: 'meta' }, `${what} · undone`)));
+    const detail = el('div', { class: 'undo-detail', hidden: '' },
+      el('p', {}, 'This would remove from ', targetName(), ':'),
+      el('ul', {}, ...r.playlists.map((p) => el('li', {}, `Playlist "${p.name}"${p.tracks ? ` (${p.tracks} tracks)` : ''}, deleted`)),
+        r.liked ? el('li', {}, `${r.liked} liked songs that weren't liked before`) : '',
+        r.albums ? el('li', {}, `${r.albums} saved albums that weren't saved before`) : ''),
+      r.legacy ? el('p', { class: 'note' }, 'This switch ran before receipts existed, so only the playlists it created can be undone. Its liked songs and albums stay, because nothing recorded which were new.') : '',
+      el('p', { class: 'note' }, "Anything you had before stays. Undo can't be undone, but you can run Switch again."),
+      (() => {
+        const agree = el('input', { type: 'checkbox' });
+        const go = el('button', { type: 'button', class: 'danger', disabled: '' }, `Remove from ${targetName()}`);
+        const status = el('p', { class: 'note', 'aria-live': 'polite' });
+        agree.addEventListener('change', () => { go.disabled = !agree.checked; });
+        go.addEventListener('click', async () => {
+          go.disabled = true;
+          status.textContent = `Starting. A ${targetName()} sign-in tab may open.`;
+          const started = await job('undo', { agree: true, id: r.id });
+          if (!started.ok) { status.textContent = started.body.error ?? 'Could not start.'; go.disabled = false; return; }
+          const s = await waitForJob(status);
+          status.textContent = s.state === 'done' ? 'Undone.' : s.error ?? 'Undo stopped. Running it again carries on where it stopped.';
+          if (s.state === 'done') loadReceipts(); else go.disabled = false;
+        });
+        return el('div', { class: 'undo-confirm' }, el('label', { class: 'check' }, agree, `I understand this removes these from ${targetName()}`), go, status);
+      })());
+    const toggle = el('button', { type: 'button', 'aria-expanded': 'false' }, 'Undo...');
+    toggle.addEventListener('click', () => { detail.hidden = !detail.hidden; toggle.setAttribute('aria-expanded', String(!detail.hidden)); });
+    return el('li', { class: 'undo-item' }, el('div', {}, el('strong', {}, when), el('div', { class: 'meta' }, what)), toggle, detail);
+  }));
+}
+
+showStep(); // last, so everything the steps use is defined when the page opens on #switch

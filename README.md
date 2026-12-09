@@ -30,6 +30,7 @@ npm run dashboard
 npm run migrate            # dry run: what would be copied to Tidal, changes nothing
 npm run migrate -- --apply --playlist "Name"   # copy one playlist to try it
 npm run migrate -- --apply # copy everything (or use the Switch step in the dashboard)
+npm run undo               # list switches; add --receipt ID for a preview, then --apply to undo one
 ```
 
 For the Q&A, add `ANTHROPIC_API_KEY` to `.env` and set a monthly spend limit on that account too:
@@ -39,6 +40,8 @@ npm run ask -- "Which has the higher audio quality, Spotify or Tidal?"
 ```
 
 Migration needs `TIDAL_REDIRECT_URI` added to your Tidal developer app. "Needs review" tracks you accept in the dashboard are included: it saves your choices to `data/review-decisions.json` as you make them. Running migration again later adds any you accept afterwards.
+
+**Undo.** Each switch saves a receipt in `data/switch-receipts.json` of exactly what it added: the playlists it created, and only the liked songs and albums that weren't already on Tidal. Undo (in the Switch step, or `npm run undo`) shows what it would remove, asks you to confirm, then removes only that, so anything you had before stays. Switches from before receipts existed can only undo the playlists they created. In the dashboard you can also choose what to copy, for example one small playlist to try it first.
 
 ## Tests
 

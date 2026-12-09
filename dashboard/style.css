@@ -88,3 +88,13 @@ main:focus, main:focus-visible { outline:none; }
 #platform-table td { min-width:120px; } #platform-table td.notes { min-width:300px; } #platform-table td.score { min-width:70px; }
 #platform-table td:first-child { position:sticky; left:0; background:var(--card); }
 #platform-table td.name { min-width:170px; } #platform-table .check-link { margin-top:8px; }
+fieldset.choose { border:1px solid var(--line); border-radius:14px; padding:12px 16px; margin:0; display:flex; flex-direction:column; gap:10px; }
+fieldset.choose legend { font-size:13px; color:var(--muted); padding:0 4px; }
+fieldset.choose summary { cursor:pointer; font-size:14px; font-weight:500; min-height:28px; }
+.pl-list { display:grid; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); gap:8px 16px; max-height:280px; overflow:auto; padding:8px 0; }
+.undo-item { align-items:flex-start; }
+.undo-detail { flex-basis:100%; background:var(--ground); border-radius:14px; padding:16px; display:flex; flex-direction:column; gap:10px; font-size:14px; }
+.undo-detail p, .undo-detail ul { margin:0; } .undo-detail ul { padding-left:20px; }
+.undo-confirm { display:flex; flex-direction:column; gap:10px; align-items:flex-start; }
+button.danger { background:#9E2A12; border-color:#9E2A12; color:#fff; font-weight:600; }
+.undo-detail ul li { display:list-item; border:0; padding:2px 0; } .undo-detail ul { max-height:220px; overflow:auto; }

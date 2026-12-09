@@ -14,7 +14,8 @@
     "regrade": "node src/regrade.js",
     "migrate": "node src/migrate.js",
     "ask": "node src/ask.js",
-    "evals:qa": "node evals/qa-run.js"
+    "evals:qa": "node evals/qa-run.js",
+    "undo": "node src/undo.js"
   },
   "devDependencies": {
     "@playwright/test": "^1.49.0"

@@ -4,6 +4,7 @@ import { readFile, writeFile, mkdir, access } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { extname, join, normalize } from 'node:path';
 import { spawn } from 'node:child_process';
+import { readReceipts, undoSummary } from './receipts.js';
 
 const PORT = +process.env.PORT || 3000;
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' };
@@ -42,36 +43,49 @@ const json = (res, status, obj) => res.writeHead(status, { 'Content-Type': 'appl
 // Switch runs the migration script, one job at a time: a dry run for the preview, or --apply once the person has
 // agreed in the page. Both are add-only. The end-to-end check sets SWITCH_DISABLED so it can never touch an account.
 let jobState = { state: 'idle' };
-function startJob(args) {
+function startJob(args, script = 'src/migrate.js') {
   if (jobState.state === 'running') return false;
   jobState = { state: 'running', step: 'Starting...' };
-  const child = spawn(process.execPath, ['src/migrate.js', ...args], { stdio: ['ignore', 'pipe', 'pipe'] });
+  const child = spawn(process.execPath, [script, ...args], { stdio: ['ignore', 'pipe', 'pipe'] });
   let err = '';
   child.stdout.on('data', (d) => { const line = String(d).split(/[\r\n]+/).filter(Boolean).pop(); if (line) jobState.step = line.trim().slice(0, 200); });
   child.stderr.on('data', (d) => { err = (err + d).slice(-2000); });
   child.on('close', (code) => { jobState = code === 0 ? { state: 'done' } : { state: 'failed', error: err.trim().split('\n').pop()?.slice(0, 300) || `Stopped (exit ${code})` }; });
   return true;
 }
-async function handleJob(req, res, args) {
+const validSelection = (x) => x && typeof x === 'object' && (x.playlists === 'all' || (Array.isArray(x.playlists) && x.playlists.every((p) => typeof p === 'string')))
+  && typeof x.liked === 'boolean' && typeof x.albums === 'boolean';
+// kind: 'plan' (dry run), 'switch' (adds what was chosen) or 'undo' (removes what one receipt added).
+async function handleJob(req, res, kind) {
   if (process.env.SWITCH_DISABLED) return json(res, 503, { error: 'Switching is turned off on this server.' });
+  if (jobState.state === 'running') return json(res, 409, { error: 'Already running.' });
   let body = '';
-  for await (const chunk of req) { body += chunk; if (body.length > 1e4) return res.writeHead(413).end(); }
-  if (args.includes('--apply')) {
-    let agreed = false;
-    try { agreed = JSON.parse(body).agree === true; } catch {}
-    if (!agreed) return json(res, 400, { error: 'Tick the box to agree first.' });
-  }
-  return startJob(args) ? json(res, 202, { started: true }) : json(res, 409, { error: 'Already running.' });
+  for await (const chunk of req) { body += chunk; if (body.length > 1e5) return res.writeHead(413).end(); }
+  let b = {};
+  try { b = JSON.parse(body || '{}'); } catch { return json(res, 400, { error: 'Not JSON' }); }
+  if (kind !== 'plan' && b.agree !== true) return json(res, 400, { error: 'Tick the box to agree first.' });
+  if (kind === 'switch') {
+    if (!validSelection(b.selection)) return json(res, 400, { error: 'Choose what to copy first.' });
+    await mkdir('data', { recursive: true });
+    await writeFile('data/switch-selection.json', JSON.stringify(b.selection));
+    startJob(['--apply', '--selection', 'data/switch-selection.json']);
+  } else if (kind === 'undo') {
+    if (typeof b.id !== 'string' || !(await readReceipts()).some((r) => r.id === b.id)) return json(res, 400, { error: 'No such switch.' });
+    startJob(['--receipt', b.id, '--apply'], 'src/undo.js');
+  } else startJob([]);
+  return json(res, 202, { started: true });
 }
 
 const validDecisions = (d) => d && typeof d === 'object' && !Array.isArray(d) && Object.values(d).every((v) => v === 'accept' || v === 'reject');
 
 http.createServer(async (req, res) => {
   if (req.url === '/ask') return req.method === 'POST' ? handleAsk(req, res) : res.writeHead(405).end();
-  if (req.url === '/plan') return req.method === 'POST' ? handleJob(req, res, []) : res.writeHead(405).end();
+  if (req.url === '/plan') return req.method === 'POST' ? handleJob(req, res, 'plan') : res.writeHead(405).end();
+  if (req.url === '/undo') return req.method === 'POST' ? handleJob(req, res, 'undo') : res.writeHead(405).end();
+  if (req.url === '/receipts') return json(res, 200, (await readReceipts()).map(undoSummary).reverse());
   if (req.url === '/switch') {
     if (req.method === 'GET') return json(res, 200, jobState);
-    return req.method === 'POST' ? handleJob(req, res, ['--apply']) : res.writeHead(405).end();
+    return req.method === 'POST' ? handleJob(req, res, 'switch') : res.writeHead(405).end();
   }
   if (req.url === '/decisions') {
     if (req.method === 'GET') {
