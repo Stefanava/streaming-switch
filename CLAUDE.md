@@ -17,8 +17,8 @@ Built from the idea-to-prototype template. This file holds only what Claude can'
 
 - Stack: Node.js. Front end in React or plain HTML where needed. Other languages are fine where they clearly fit; log the decision.
 - Hosting: Fly, scale to zero. Supabase for data where needed.
-- Budget: free tier only. Nothing may incur a charge.
-- Testing: a few unit tests on the riskiest behaviour, one end-to-end check that the prototype works, and a small eval set in `evals/`, run on every push because it calls no model.
+- Budget: free tier, except model calls for the Q&A, capped at £5 a month (see decision 5). Nothing else may incur a charge.
+- Testing: a few unit tests on the riskiest behaviour, one end-to-end check that the prototype works, and a small eval set in `evals/`. The matcher evals call no model and run on every push; the Q&A evals call the model and run by hand (`npm run evals:qa -- --yes`).
 - Docs: each opens with a short summary; detail below is fine. The README summarises everything in about a page.
 
 ## Calling outside APIs

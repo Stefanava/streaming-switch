@@ -51,6 +51,13 @@
     <div id="weights" class="weights"></div>
     <div id="platform-table"></div>
   </section>
+
+  <section id="ask">
+    <h2>Ask about the facts</h2>
+    <p class="note">Answers come only from the sourced facts above, with a link to each source. If there is no fact, it says so. Uses a paid AI model, capped at a monthly budget.</p>
+    <form id="ask-form"><input id="ask-input" maxlength="500" placeholder="For example: which has the higher audio quality?" aria-label="Question"> <button type="submit">Ask</button></form>
+    <div id="ask-answer" aria-live="polite"></div>
+  </section>
 </main>
 <footer><p>Built from <a href="https://github.com/Stefanava/idea-to-prototype">idea-to-prototype</a>. This page changes nothing on any account. Migration is a separate, add-only step.</p></footer>
 <script type="module" src="app.js"></script>

@@ -134,3 +134,22 @@ function renderPlatforms() {
 }
 
 renderWeights(); renderReview(); renderAlbumReview(); renderMissing(); renderCoverage();
+
+// Q&A over the facts. The server answers from factors.json only and returns the cited sources.
+$('#ask-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const out = $('#ask-answer');
+  const question = $('#ask-input').value.trim();
+  if (!question) return;
+  out.replaceChildren(el('p', { class: 'note' }, 'Checking the facts...'));
+  const r = await fetch('ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question }) })
+    .then(async (res) => ({ ok: res.ok, body: await res.json().catch(() => ({ error: 'No answer' })) }))
+    .catch(() => ({ ok: false, body: { error: 'Could not reach the server.' } }));
+  if (!r.ok) return out.replaceChildren(el('p', { class: 'note' }, r.body.error));
+  const a = r.body;
+  out.replaceChildren(
+    el('p', {}, a.refused ? 'The model declined to answer.' : a.answer),
+    a.unsupportedNumbers?.length ? el('p', { class: 'note' }, `Check this: ${a.unsupportedNumbers.join(', ')} is not in a cited fact.`) : '',
+    a.cited.length ? el('ul', { class: 'list' }, ...a.cited.map((c) => el('li', {}, el('a', { href: c.source, target: '_blank', rel: 'noopener' }, c.id), ` checked ${c.checked}`))) : '',
+  );
+});

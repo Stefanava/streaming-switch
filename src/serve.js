@@ -10,9 +10,38 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 // Review decisions are saved here, so migration can use them without a download step.
 // The end-to-end check points this somewhere else, so it never touches real decisions.
 const DECISIONS = process.env.DECISIONS_FILE || 'data/review-decisions.json';
+// Questions are answered one at a time, so the spend cap can't be raced past.
+let askQueue = Promise.resolve();
+async function handleAsk(req, res) {
+  let body = '';
+  for await (const chunk of req) { body += chunk; if (body.length > 1e4) return res.writeHead(413).end(); }
+  const { loadEnv } = await import('./env.js');
+  loadEnv();
+  if (!process.env.ANTHROPIC_API_KEY) {
+    return json(res, 503, { error: 'Q&A is not set up: add ANTHROPIC_API_KEY to .env and restart.' });
+  }
+  const { ask, factsFromFactors, createClient } = await import('./qa.js');
+  const { createBudget, BudgetError } = await import('./ai-budget.js');
+  let question;
+  try { question = JSON.parse(body).question; } catch { return json(res, 400, { error: 'Not JSON' }); }
+  const run = askQueue.then(async () => {
+    const facts = factsFromFactors(JSON.parse(await readFile('dashboard/factors.json', 'utf8')));
+    const { raw, ...result } = await ask(question, { facts, client: createClient(), budget: createBudget(), model: process.env.QA_MODEL || undefined });
+    return result;
+  });
+  askQueue = run.catch(() => {});
+  try {
+    json(res, 200, await run);
+  } catch (err) {
+    json(res, err instanceof BudgetError ? 429 : err.message?.startsWith('Ask') || err.message?.startsWith('Keep') ? 400 : 502, { error: err.message });
+  }
+}
+const json = (res, status, obj) => res.writeHead(status, { 'Content-Type': 'application/json' }).end(JSON.stringify(obj));
+
 const validDecisions = (d) => d && typeof d === 'object' && !Array.isArray(d) && Object.values(d).every((v) => v === 'accept' || v === 'reject');
 
 http.createServer(async (req, res) => {
+  if (req.url === '/ask') return req.method === 'POST' ? handleAsk(req, res) : res.writeHead(405).end();
   if (req.url === '/decisions') {
     if (req.method === 'GET') {
       let body;

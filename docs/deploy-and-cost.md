@@ -3,8 +3,8 @@
 ## Summary
 
 - **Runs on:** your machine only. Not deployed.
-- **Budget:** free tier only.
-- **Expected cost:** nothing. Spotify and Tidal developer access are free, and no AI model is called.
+- **Budget:** free tier, plus up to £5 a month for the optional Q&A, with a hard cap.
+- **Expected cost:** nothing. Spotify and Tidal developer access are free, The Q&A, if switched on, is about 2p a question on Claude Opus 5.5. It refuses to call the model once the month's spend could pass `AI_MONTHLY_CAP_GBP` (default £5). Set a spend limit on the API account as well.
 
 ## Notes
 

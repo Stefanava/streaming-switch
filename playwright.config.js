@@ -5,5 +5,6 @@ import { defineConfig } from '@playwright/test';
 export default defineConfig({
   testDir: 'tests/e2e',
   use: { baseURL: process.env.BASE_URL || 'http://localhost:3100' },
-  webServer: { command: 'PORT=3100 DECISIONS_FILE="$(mktemp -d)/review-decisions.json" node src/serve.js', url: 'http://localhost:3100', reuseExistingServer: false },
+  // No API key here, so the check can never spend money on the model.
+  webServer: { command: 'ANTHROPIC_API_KEY= PORT=3100 DECISIONS_FILE="$(mktemp -d)/review-decisions.json" node src/serve.js', url: 'http://localhost:3100', reuseExistingServer: false },
 });

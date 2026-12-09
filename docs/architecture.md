@@ -18,6 +18,8 @@ flowchart LR
   factors[dashboard/factors.json, sourced facts] --> dashboard
   dashboard -->|review decisions, weights| browser[(Browser local storage)]
   dashboard -->|saved as you choose, via serve.js| decisions[data/review-decisions.json]
+  dashboard -->|question, via serve.js /ask| qa[src/qa.js: facts as a cited document, spend cap]
+  qa -->|optional, paid| claude[Claude API]
   results --> migrate[migrate.js]
   decisions --> migrate
   migrate -->|dry run| plan[data/migration-plan.json]

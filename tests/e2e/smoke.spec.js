@@ -17,3 +17,10 @@ test('dashboard shows coverage and review decisions update it', async ({ page })
   // Factors too few platforms have a value for are left out of the score, and the page says so.
   await expect(page.locator('#platform-table > .note')).toContainText('Not in the score yet');
 });
+
+test('Q&A says when it is not set up, without calling the model', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#ask-input').fill('Which has the higher audio quality?');
+  await page.getByRole('button', { name: 'Ask' }).click();
+  await expect(page.locator('#ask-answer')).toContainText('Q&A is not set up');
+});

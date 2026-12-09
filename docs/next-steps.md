@@ -14,9 +14,13 @@ First real run (9 Dec 2026), Stefan's library against Tidal: 1,394 unique tracks
 - The ranking leaves out any factor without a fixed scale until at least 3 platforms have a value, so for now it scores only coverage and friends.
 
 - The first full run stopped part way: Tidal refuses a whole batch if any item is already in the collection. Fixed, and the resumed run finished without repeating anything.
+- The Q&A is built and unit tested with a fake model, but has not answered a real question yet: it needs an API key, then `npm run evals:qa -- --yes` to see how it does.
+- With facts for 2 of 8 platforms, most Q&A questions about other platforms will get "no sourced fact". The Q&A grows with the facts.
+- The Q&A spend cap is checked on this machine only; the API account's own spend limit is the real backstop.
 - 6 saved albums aren't on Tidal under the same title and artist. Followed artists aren't copied.
 
 ## Next steps
 
 - Research prices, audio quality and sourced notes for the other 6 platforms.
-- Later: Apple Music (paid developer account), the AI Q&A over the sourced facts, listening-habit analysis, buy-and-own platforms.
+- Add an API key, run the Q&A evals, and compare Opus 5.5 with Haiku 5.5 on them (about 40 times cheaper per question).
+- Later: Apple Music (paid developer account), listening-habit analysis, buy-and-own platforms.

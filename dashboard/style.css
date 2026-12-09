@@ -24,3 +24,4 @@ button { font:inherit; padding:6px 12px; border-radius:6px; border:1px solid var
 td a { color:var(--accent); font-size:12px; }
 footer { color:var(--muted); font-size:13px; padding:24px 20px; }
 @media (max-width: 640px) { .cards { grid-template-columns: repeat(2, 1fr); } }
+#ask-input { font:inherit; padding:6px 10px; border:1px solid var(--line); border-radius:6px; width:min(100%, 480px); }
