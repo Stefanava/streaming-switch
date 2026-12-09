@@ -1,23 +1,44 @@
-// End-to-end: the dashboard loads results, and reviewing a match updates the counts.
+// End-to-end: the three steps. Compare shows the facts, Your music updates with your calls, and Switch adds nothing
+// until you agree. The server here has switching turned off, so nothing can reach an account.
 import { test, expect } from '@playwright/test';
 
-test('dashboard shows coverage and review decisions update it', async ({ page }) => {
+test('compare platforms is the first step and touches nothing', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('#summary .card')).toHaveCount(4);
-  const review = page.locator('#summary .card.needs_review .n');
-  const before = Number(await review.textContent());
-  expect(before).toBeGreaterThan(0);
-  await page.locator('#review-list li').first().getByRole('button', { name: 'Close enough' }).click();
-  await expect(review).toHaveText(String(before - 1));
-  // The decision is saved for migration, and survives a reload.
-  await expect.poll(async () => Object.values(await (await page.request.get('/decisions')).json())).toEqual(['accept']);
-  await page.reload();
-  await expect(review).toHaveText(String(before - 1));
+  await expect(page.locator('[data-step="compare"]')).toHaveAttribute('aria-current', 'step');
+  await expect(page.locator('[data-stage="music"]')).toBeHidden();
   await expect(page.locator('#platform-table tbody tr')).toHaveCount(8);
   // Payout figures are mostly estimates, so they're shown but have no weight slider.
   await expect(page.locator('#platform-table')).toContainText('an industry estimate');
   await expect(page.locator('#weights label')).toHaveCount(4);
   await expect(page.locator('#weights')).not.toContainText('payout');
+  // Only the platform whose catalogue we can check offers a music check.
+  await expect(page.getByRole('link', { name: 'Check my music' })).toHaveCount(1);
+  await page.getByRole('link', { name: 'Check my music' }).click();
+  await expect(page.locator('[data-step="music"]')).toHaveAttribute('aria-current', 'step');
+});
+
+test('your calls update the overlap and are saved', async ({ page }) => {
+  await page.goto('/#music');
+  const call = page.locator('#summary [data-count="call"] .n');
+  const before = Number(await call.textContent());
+  expect(before).toBeGreaterThan(0);
+  const first = page.locator('#review-list li').first().getByRole('button', { name: 'Close enough' });
+  await first.click();
+  await expect(first).toHaveAttribute('aria-pressed', 'true');
+  await expect(call).toHaveText(String(before - 1));
+  // The decision is saved for Switch, and survives a reload.
+  await expect.poll(async () => Object.values(await (await page.request.get('/decisions')).json())).toEqual(['accept']);
+  await page.reload();
+  await expect(call).toHaveText(String(before - 1));
+  await expect(page.locator('#kept-line')).toContainText("You'd keep");
+});
+
+test('switch shows a preview and adds nothing before you agree', async ({ page }) => {
+  await page.goto('/#switch');
+  await expect(page.locator('#switch-heading')).toHaveText("Here's what switching would do");
+  await expect(page.getByRole('button', { name: 'Switch: add to Tidal' })).toBeDisabled();
+  await expect(page.locator('#switch-done')).toBeHidden();
+  expect((await page.request.post('/switch', { data: { agree: true } })).status()).toBe(503);
 });
 
 test('Q&A says when it is not set up, without calling the model', async ({ page }) => {

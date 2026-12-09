@@ -7,6 +7,7 @@ const el = (tag, attrs = {}, ...kids) => {
   for (const k of kids.flat()) n.append(k instanceof Node ? k : document.createTextNode(k ?? ''));
   return n;
 };
+const targetName = () => factors.platforms.find((p) => p.id === results.target)?.name ?? 'the new platform';
 const GRADES = { exact: 'Exact match', likely: 'Likely match', needs_review: 'Needs review', missing: 'Missing' };
 const pct = (n, d) => (d ? Math.round((n / d) * 100) : 0);
 const store = {
@@ -30,8 +31,13 @@ const kept = () => results.results.filter((r) => ['exact', 'likely'].includes(ef
 
 function renderCoverage() {
   const counts = Object.fromEntries(Object.keys(GRADES).map((g) => [g, results.results.filter((r) => effectiveGrade(r) === g).length]));
-  $('#summary').replaceChildren(...Object.entries(GRADES).map(([g, label]) => el('div', { class: `card ${g}` }, el('div', { class: 'n' }, String(counts[g])), el('div', { class: 'l' }, label))));
-  $('#bar').replaceChildren(...Object.keys(GRADES).map((g) => el('span', { class: g, style: `width:${pct(counts[g], results.total)}%`, title: `${GRADES[g]}: ${counts[g]}` })));
+  const groups = { kept: counts.exact + counts.likely, call: counts.needs_review, missing: counts.missing };
+  const target = targetName();
+  const labels = { kept: `On ${target} (exact or likely)`, call: 'Need your call', missing: `Not on ${target}` };
+  $('#kept-line').textContent = `You'd keep ${pct(groups.kept, results.total)}% of your music`;
+  $('#summary').replaceChildren(...Object.entries(groups).map(([g, n]) => el('div', { class: g, 'data-count': g }, el('div', { class: 'n' }, n.toLocaleString('en-GB')), el('div', { class: 'l' }, labels[g]))));
+  $('#bar').setAttribute('aria-label', `${groups.kept} on ${target}, ${groups.call} need your call, ${groups.missing} missing, of ${results.total}`);
+  $('#bar').replaceChildren(...Object.keys(groups).map((g) => el('span', { class: g, style: `width:${(groups[g] / (results.total || 1)) * 100}%` })));
   const lists = new Map();
   for (const r of results.results) for (const where of r.in) {
     if (!lists.has(where)) lists.set(where, { total: 0, found: 0, review: 0, missing: 0 });
@@ -47,17 +53,17 @@ function renderCoverage() {
   renderPlatforms();
 }
 
+const callButtons = (key) => el('div', { class: 'calls' },
+  el('button', { type: 'button', 'aria-pressed': String(decisions[key] === 'accept'), onclick: () => decide(key, 'accept') }, 'Close enough'),
+  ' ',
+  el('button', { type: 'button', 'aria-pressed': String(decisions[key] === 'reject'), onclick: () => decide(key, 'reject') }, 'Not the same'));
 const trackLabel = (r) => [el('strong', {}, r.title), ' ', el('span', { class: 'meta' }, `${r.artists.join(', ')} · in ${r.in.join(', ')}`)];
 
 function renderReview() {
   $('#review-list').replaceChildren(...results.results.filter((r) => r.grade === 'needs_review').map((r) => {
-    const li = el('li', { class: decisions[r.key] === 'accept' ? 'accepted' : decisions[r.key] === 'reject' ? 'rejected' : '' },
-      el('div', {}, ...trackLabel(r), el('div', { class: 'meta' }, `Found: ${r.candidate?.title ?? '?'} (${r.reason})`)),
-      el('div', {},
-        el('button', { class: decisions[r.key] === 'accept' ? 'on' : '', onclick: () => decide(r.key, 'accept') }, 'Close enough'),
-        ' ',
-        el('button', { class: decisions[r.key] === 'reject' ? 'on' : '', onclick: () => decide(r.key, 'reject') }, 'Not the same')));
-    return li;
+      return el('li', {},
+      el('div', {}, ...trackLabel(r), el('div', { class: 'meta' }, `${targetName()} has: ${r.candidate?.title ?? '?'} (${r.reason})`)),
+      callButtons(r.key));
   }));
 }
 // Albums Tidal only has in another edition, from the migration's album search (if it has run).
@@ -67,12 +73,9 @@ function renderAlbumReview() {
   $('#album-review').hidden = !items.length;
   $('#album-review-list').replaceChildren(...items.map(([id, a]) => {
     const key = `album:${id}`;
-    return el('li', { class: decisions[key] === 'accept' ? 'accepted' : decisions[key] === 'reject' ? 'rejected' : '' },
-      el('div', {}, el('strong', {}, a.title), ' ', el('span', { class: 'meta' }, a.artists.join(', ')), el('div', { class: 'meta' }, `Found: ${a.candidate?.title ?? '?'}`)),
-      el('div', {},
-        el('button', { class: decisions[key] === 'accept' ? 'on' : '', onclick: () => decide(key, 'accept') }, 'Close enough'),
-        ' ',
-        el('button', { class: decisions[key] === 'reject' ? 'on' : '', onclick: () => decide(key, 'reject') }, 'Not the same')));
+    return el('li', {},
+      el('div', {}, el('strong', {}, a.title), ' ', el('span', { class: 'meta' }, a.artists.join(', ')), el('div', { class: 'meta' }, `${targetName()} has: ${a.candidate?.title ?? '?'}`)),
+      callButtons(key));
   }));
 }
 function decide(key, value) {
@@ -82,7 +85,7 @@ function decide(key, value) {
   renderReview(); renderAlbumReview(); renderCoverage(); renderMissing();
 }
 function renderMissing() {
-  $('#missing-list').replaceChildren(...results.results.filter((r) => effectiveGrade(r) === 'missing').map((r) => el('li', {}, el('div', {}, ...trackLabel(r)), el('span', { class: 'meta' }, r.reason))));
+  $('#missing-list').replaceChildren(...results.results.filter((r) => effectiveGrade(r) === 'missing').map((r) => el('li', {}, ...trackLabel(r), r.reason && r.reason !== 'Not found' ? el('div', { class: 'meta' }, r.reason) : '')));
 }
 
 // Platforms: facts with sources, optional ranking from the user's own weights
@@ -120,12 +123,13 @@ function renderPlatforms() {
   const table = el('table', {},
     el('thead', {}, el('tr', {}, el('th', {}, 'Platform'), ranking ? el('th', {}, 'Your score') : '', ...factors.factors.filter((f) => !f.fromUser).map((f) => el('th', {}, f.label)), el('th', {}, 'Friends on it'), el('th', {}, 'Notes (sourced)'), ranking ? el('th', {}, 'Rule out') : '')),
     el('tbody', {}, ...rows.map((p) => el('tr', {},
-      el('td', {}, el('strong', {}, p.name), p.apiNote ? el('div', { class: 'note' }, p.apiNote) : ''),
+      el('td', { class: 'name' }, el('strong', {}, p.name), p.id === results.target ? el('div', {}, el('a', { href: '#music', class: 'check-link' }, 'Check my music'))
+        : el('div', { class: 'note' }, p.isSource ? 'Your current library' : p.apiNote ? `Music check not available yet. ${p.apiNote}` : 'Music check not available yet')),
       ranking ? el('td', { class: 'score' }, sc[p.id].score === null ? el('span', { class: 'unknown' }, 'not enough data') : String(sc[p.id].score)) : '',
       ...factors.factors.filter((f) => !f.fromUser).map((f) => el('td', {}, fmt(p, f))),
-      el('td', {}, el('input', { type: 'checkbox', ...(friends[p.id] ? { checked: '' } : {}), onchange: (e) => { friends[p.id] = e.target.checked; store.set('friends', friends); renderPlatforms(); } })),
-      el('td', {}, p.notes?.length ? p.notes.map((n) => el('div', {}, `${n.text} `, el('a', { href: n.source, target: '_blank', rel: 'noopener' }, `source, checked ${n.checked}`))) : el('span', { class: 'unknown' }, 'not yet researched')),
-      ranking ? el('td', {}, el('input', { type: 'checkbox', onchange: () => { excluded[p.id] = true; store.set('excluded', excluded); renderPlatforms(); } })) : '',
+      el('td', {}, el('input', { type: 'checkbox', 'aria-label': `Friends on ${p.name}`, ...(friends[p.id] ? { checked: '' } : {}), onchange: (e) => { friends[p.id] = e.target.checked; store.set('friends', friends); renderPlatforms(); } })),
+      el('td', { class: 'notes' }, p.notes?.length ? p.notes.map((n) => el('div', {}, `${n.text} `, el('a', { href: n.source, target: '_blank', rel: 'noopener' }, `source, checked ${n.checked}`))) : el('span', { class: 'unknown' }, 'not yet researched')),
+      ranking ? el('td', {}, el('input', { type: 'checkbox', 'aria-label': `Rule out ${p.name}`, onchange: () => { excluded[p.id] = true; store.set('excluded', excluded); renderPlatforms(); } })) : '',
     ))));
   const cleared = Object.keys(excluded).length && ranking ? el('button', { onclick: () => { for (const k in excluded) delete excluded[k]; store.set('excluded', excluded); renderPlatforms(); } }, `Show ruled-out platforms (${Object.keys(excluded).length})`) : '';
   const skipped = ranking ? Object.values(sc)[0]?.skipped ?? [] : [];
@@ -134,6 +138,7 @@ function renderPlatforms() {
 }
 
 renderWeights(); renderReview(); renderAlbumReview(); renderMissing(); renderCoverage();
+for (const n of document.querySelectorAll('.target-name')) n.textContent = targetName();
 
 // Q&A over the facts. The server answers from factors.json only and returns the cited sources.
 $('#ask-form').addEventListener('submit', async (e) => {
@@ -153,4 +158,78 @@ $('#ask-form').addEventListener('submit', async (e) => {
     el('p', { class: 'disclaimer' }, 'For demonstration only. Facts may be out of date: check the sources before deciding.'),
     a.cited.length ? el('ul', { class: 'list' }, ...a.cited.map((c) => el('li', {}, el('a', { href: c.source, target: '_blank', rel: 'noopener' }, c.id), ` checked ${c.checked}`))) : '',
   );
+});
+
+// Steps. Each step is its own view; calls made in step 2 are kept, so going back loses nothing.
+const STEPS = ['compare', 'music', 'switch'];
+function showStep() {
+  const step = STEPS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'compare';
+  for (const s of document.querySelectorAll('[data-stage]')) s.hidden = s.dataset.stage !== step;
+  for (const a of document.querySelectorAll('[data-step]')) {
+    const i = STEPS.indexOf(a.dataset.step);
+    if (a.dataset.step === step) a.setAttribute('aria-current', 'step'); else a.removeAttribute('aria-current');
+    a.classList.toggle('done', i < STEPS.indexOf(step));
+  }
+  document.title = `${{ compare: 'Compare platforms', music: 'Your music', switch: 'Switch' }[step]} · Streaming Switch`;
+  if (step === 'switch') loadPreview();
+}
+// Moving between steps puts focus at the top of the new step, so screen readers start there.
+addEventListener('hashchange', () => { showStep(); $('#main').focus({ preventScroll: true }); scrollTo(0, 0); });
+showStep();
+
+// Switch. The preview is a fresh dry run with your current calls. Nothing is added until you agree and press Switch;
+// the results only appear after that. The server runs the same add-only migration as npm run migrate -- --apply.
+const job = (path, body) => fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body ?? {}) })
+  .then(async (r) => ({ ok: r.ok, body: await r.json().catch(() => ({})) })).catch(() => ({ ok: false, body: { error: 'Could not reach the server.' } }));
+async function waitForJob() {
+  for (;;) {
+    const s = await fetch('switch').then((r) => r.json()).catch(() => ({ state: 'failed', error: 'Could not reach the server.' }));
+    if (s.state !== 'running') return s;
+    $('#switch-status').textContent = s.step || 'Working...';
+    await new Promise((r) => setTimeout(r, 1500));
+  }
+}
+const planRows = (c) => [
+  ['Your playlists', `${c.playlists} playlists, ${c.playlistTracks} tracks`, c.playlistTracksSkipped],
+  ['Liked songs', `${c.liked} tracks`, c.likedSkipped],
+  ['Saved albums', `${c.albums} albums`, c.albumsSkipped],
+];
+let planCounts = null;
+async function loadPreview() {
+  if (!$('#switch-done').hidden) return;
+  $('#plan').replaceChildren(el('p', { class: 'note' }, 'Working out what would be added, using your calls...'));
+  const started = await job('plan');
+  const s = started.ok ? await waitForJob() : null;
+  if (s?.state === 'failed') $('#switch-status').textContent = s.error;
+  else $('#switch-status').textContent = started.ok ? '' : started.body.error ?? '';
+  const plan = await fetch('plan.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  planCounts = plan?.counts ?? null;
+  if (!planCounts) return $('#plan').replaceChildren(el('p', { class: 'note' }, 'No preview yet. Run npm run migrate in the project folder, then come back.'));
+  $('#plan').replaceChildren(
+    el('div', { class: 'scroll' }, el('table', {},
+      el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, 'Part'), el('th', { scope: 'col' }, 'Would add'), el('th', { scope: 'col' }, 'Left out'))),
+      el('tbody', {}, ...planRows(planCounts).map(([part, add, left]) => el('tr', {}, el('td', {}, part), el('td', {}, add), el('td', {}, `${left} not on ${targetName()}`)))))),
+    el('p', { class: 'note' }, `Not copied: ${plan.notCopied?.playlists?.length ?? 0} playlists you follow but don't own, and followed artists.`),
+  );
+  updateGo();
+}
+const updateGo = () => { $('#switch-go').disabled = !($('#agree').checked && planCounts); };
+$('#agree').addEventListener('change', updateGo);
+$('#switch-go').addEventListener('click', async () => {
+  $('#switch-go').disabled = true;
+  $('#switch-status').textContent = `Starting. A ${targetName()} sign-in tab will open.`;
+  const started = await job('switch', { agree: true });
+  if (!started.ok) { $('#switch-status').textContent = started.body.error ?? 'Could not start.'; return updateGo(); }
+  const s = await waitForJob();
+  if (s.state !== 'done') { $('#switch-status').textContent = s.error ?? 'Switch stopped.'; return updateGo(); }
+  const of = (n, left) => `${n} of ${n + left} (${pct(n, n + left)}%)`;
+  $('#done-counts').replaceChildren(...[
+    ['Playlist tracks', of(planCounts.playlistTracks, planCounts.playlistTracksSkipped)],
+    ['Liked songs', of(planCounts.liked, planCounts.likedSkipped)],
+    ['Albums', of(planCounts.albums, planCounts.albumsSkipped)],
+  ].map(([l, n]) => el('div', {}, el('div', { class: 'n' }, n), el('div', { class: 'l' }, l))));
+  $('#switch-preview').hidden = true;
+  $('#switch-done').hidden = false;
+  $('#switch-heading').textContent = `Your library is on ${targetName()}`;
+  $('#switch-status').textContent = '';
 });

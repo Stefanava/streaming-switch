@@ -4,63 +4,118 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Streaming Switch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
-  <h1>Streaming Switch</h1>
-  <p class="sub">Decide before you move. <span id="source-note"></span></p>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="brand">
+    <svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 10h15l-4-4M23 18H8l4 4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>Streaming Switch</span>
+  </div>
+  <nav aria-label="Steps" class="steps">
+    <a href="#compare" data-step="compare"><span class="dot">1</span>Compare platforms</a>
+    <span class="joint" aria-hidden="true"></span>
+    <a href="#music" data-step="music"><span class="dot">2</span>Your music <span id="review-count" class="pill"></span></a>
+    <span class="joint" aria-hidden="true"></span>
+    <a href="#switch" data-step="switch"><span class="dot">3</span>Switch</a>
+  </nav>
 </header>
-<nav>
-  <a href="#coverage">Coverage</a>
-  <a href="#review">Needs review <span id="review-count" class="pill"></span></a>
-  <a href="#missing">Missing</a>
-  <a href="#platforms">Platforms</a>
-</nav>
-<main>
-  <section id="coverage">
-    <h2>What you'd keep on <span class="target-name">Tidal</span></h2>
-    <div id="summary" class="cards"></div>
-    <div id="bar" class="bar" aria-label="Coverage bar"></div>
-    <h3>By playlist</h3>
-    <table id="by-playlist"><thead><tr><th>Playlist</th><th>Tracks</th><th>Found</th><th>Review</th><th>Missing</th></tr></thead><tbody></tbody></table>
-    <p id="unreadable" class="note"></p>
-  </section>
 
-  <section id="review">
-    <h2>Needs review</h2>
-    <p class="note">Only a different version was found, such as live, a remix or an edit. Accept it if it's close enough for you.</p>
-    <ul id="review-list" class="list"></ul>
-    <div id="album-review" hidden>
-      <h3>Albums</h3>
-      <p class="note">Tidal has this album, but as a different edition. Accept it if that's close enough.</p>
-      <ul id="album-review-list" class="list"></ul>
-    </div>
-    <p class="note">Your choices are saved for migration as you make them.</p>
-  </section>
+<main id="main" tabindex="-1">
+  <p id="source-note" class="sample-note"></p>
 
-  <section id="missing">
-    <h2>Missing</h2>
-    <ul id="missing-list" class="list"></ul>
-  </section>
+  <!-- Step 1: facts only, nothing touches an account -->
+  <div class="stage" data-stage="compare">
+    <section class="intro">
+      <p class="kicker">Step 1 of 3 · Nothing here touches your accounts</p>
+      <h1>Which platform suits you?</h1>
+      <p class="lede">Facts only, each with a source and the date it was checked. Pick one to check against your music next.</p>
+    </section>
+    <section id="platforms" class="card">
+      <h2>Platforms</h2>
+      <label class="toggle"><input type="checkbox" id="ranking-on" checked> Show a ranking based on my weights</label>
+      <div id="weights" class="weights"></div>
+      <div id="platform-table" class="scroll"></div>
+      <p class="note">Payouts go to rights holders, not straight to artists, and most are industry estimates.</p>
+    </section>
+    <section id="ask" class="card">
+      <h2>Ask about the facts</h2>
+      <p class="note">Answers come only from the sourced facts above, with a link to each source. If there is no fact, it says so. Uses a paid AI model, capped at a monthly budget.</p>
+      <form id="ask-form"><input id="ask-input" maxlength="500" placeholder="For example: which has the higher audio quality?" aria-label="Question"><button type="submit" class="primary">Ask</button></form>
+      <div id="ask-answer" aria-live="polite"></div>
+      <p class="disclaimer"><strong>For demonstration only.</strong> Facts may be out of date: check the sources before deciding.</p>
+    </section>
+  </div>
 
-  <section id="platforms">
-    <h2>Platforms</h2>
-    <p class="note">Facts only, each with a source and the date it was checked. Weight what matters to you, or switch the ranking off and compare side by side.</p>
-    <label class="toggle"><input type="checkbox" id="ranking-on" checked> Show a ranking based on my weights</label>
-    <div id="weights" class="weights"></div>
-    <div id="platform-table"></div>
-  </section>
+  <!-- Step 2: read-only. Calls change the overlap and are saved for Switch; nothing is copied -->
+  <div class="stage" data-stage="music" hidden>
+    <section class="split">
+      <div id="coverage" class="card hero">
+        <p class="kicker">Step 2 of 3 · Spotify → <strong class="target-name">Tidal</strong> · Read-only: nothing is copied yet</p>
+        <h1 id="kept-line">Your music</h1>
+        <div id="bar" class="bar" role="img"></div>
+        <div id="summary" class="counts"></div>
+      </div>
+      <aside class="card next">
+        <h2>Ready to switch?</h2>
+        <p>Your calls are saved. The next step shows exactly what would be added, and asks before anything changes.</p>
+        <a href="#switch" class="button primary">Continue to Switch</a>
+      </aside>
+    </section>
+    <section id="review" class="card">
+      <h2>Need your call</h2>
+      <p class="note">Only another version exists on <span class="target-name">Tidal</span>, such as live, a remix or an edit. Is it close enough? The overlap updates as you choose.</p>
+      <ul id="review-list" class="list"></ul>
+      <div id="album-review" hidden>
+        <h3>Albums</h3>
+        <p class="note">Tidal has this album, but as a different edition.</p>
+        <ul id="album-review-list" class="list"></ul>
+      </div>
+    </section>
+    <section id="missing" class="card">
+      <h2>Not on <span class="target-name">Tidal</span></h2>
+      <p class="note">These stay on Spotify only.</p>
+      <ul id="missing-list" class="list cols"></ul>
+    </section>
+    <details class="card">
+      <summary>By playlist</summary>
+      <div class="scroll"><table id="by-playlist"><thead><tr><th scope="col">Playlist</th><th scope="col">Tracks</th><th scope="col">Found</th><th scope="col">Your call</th><th scope="col">Missing</th></tr></thead><tbody></tbody></table></div>
+      <p id="unreadable" class="note"></p>
+    </details>
+  </div>
 
-  <section id="ask">
-    <h2>Ask about the facts</h2>
-    <p class="note">Answers come only from the sourced facts above, with a link to each source. If there is no fact, it says so. Uses a paid AI model, capped at a monthly budget.</p>
-    <p class="disclaimer"><strong>For demonstration only.</strong> Facts may be out of date: check the sources before deciding.</p>
-    <form id="ask-form"><input id="ask-input" maxlength="500" placeholder="For example: which has the higher audio quality?" aria-label="Question"> <button type="submit">Ask</button></form>
-    <div id="ask-answer" aria-live="polite"></div>
-  </section>
+  <!-- Step 3: a preview first. Anything is added only after the person agrees -->
+  <div class="stage" data-stage="switch" hidden>
+    <section class="intro">
+      <p class="kicker">Step 3 of 3 · Spotify → <span class="target-name">Tidal</span></p>
+      <h1 id="switch-heading">Here's what switching would do</h1>
+    </section>
+    <section class="split" id="switch-preview">
+      <div class="card wide">
+        <h2>What would be added to <span class="target-name">Tidal</span></h2>
+        <div id="plan" aria-live="polite"></div>
+        <p class="note">Uses your calls from step 2. Nothing is deleted or changed on Spotify or Tidal: this only adds. New playlists are unlisted.</p>
+      </div>
+      <aside class="card next">
+        <h2>Before you switch</h2>
+        <p class="note">You'll be asked to sign in to Tidal in a new tab. It's only asked for at this step.</p>
+        <label class="check"><input type="checkbox" id="agree"> I understand this adds to my Tidal library</label>
+        <button type="button" id="switch-go" class="primary big" disabled>Switch: add to Tidal</button>
+        <p id="switch-status" class="note" aria-live="polite"></p>
+        <a href="#music">Back to change my calls</a>
+      </aside>
+    </section>
+    <section id="switch-done" class="card" hidden>
+      <h2>Added to <span class="target-name">Tidal</span></h2>
+      <div id="done-counts" class="counts"></div>
+      <p class="note">Change a call later? Running Switch again adds only what's new.</p>
+    </section>
+  </div>
 </main>
-<footer><p>Built from <a href="https://github.com/Stefanava/idea-to-prototype">idea-to-prototype</a>. This page changes nothing on any account. Migration is a separate, add-only step.</p></footer>
+<footer><p>Built from <a href="https://github.com/Stefanava/idea-to-prototype">idea-to-prototype</a>. Steps 1 and 2 change nothing on any account. Switch is add-only and asks first.</p></footer>
 <script type="module" src="app.js"></script>
 </body>
 </html>

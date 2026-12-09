@@ -3,6 +3,7 @@ import http from 'node:http';
 import { readFile, writeFile, mkdir, access } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { extname, join, normalize } from 'node:path';
+import { spawn } from 'node:child_process';
 
 const PORT = +process.env.PORT || 3000;
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' };
@@ -38,10 +39,40 @@ async function handleAsk(req, res) {
 }
 const json = (res, status, obj) => res.writeHead(status, { 'Content-Type': 'application/json' }).end(JSON.stringify(obj));
 
+// Switch runs the migration script, one job at a time: a dry run for the preview, or --apply once the person has
+// agreed in the page. Both are add-only. The end-to-end check sets SWITCH_DISABLED so it can never touch an account.
+let jobState = { state: 'idle' };
+function startJob(args) {
+  if (jobState.state === 'running') return false;
+  jobState = { state: 'running', step: 'Starting...' };
+  const child = spawn(process.execPath, ['src/migrate.js', ...args], { stdio: ['ignore', 'pipe', 'pipe'] });
+  let err = '';
+  child.stdout.on('data', (d) => { const line = String(d).split(/[\r\n]+/).filter(Boolean).pop(); if (line) jobState.step = line.trim().slice(0, 200); });
+  child.stderr.on('data', (d) => { err = (err + d).slice(-2000); });
+  child.on('close', (code) => { jobState = code === 0 ? { state: 'done' } : { state: 'failed', error: err.trim().split('\n').pop()?.slice(0, 300) || `Stopped (exit ${code})` }; });
+  return true;
+}
+async function handleJob(req, res, args) {
+  if (process.env.SWITCH_DISABLED) return json(res, 503, { error: 'Switching is turned off on this server.' });
+  let body = '';
+  for await (const chunk of req) { body += chunk; if (body.length > 1e4) return res.writeHead(413).end(); }
+  if (args.includes('--apply')) {
+    let agreed = false;
+    try { agreed = JSON.parse(body).agree === true; } catch {}
+    if (!agreed) return json(res, 400, { error: 'Tick the box to agree first.' });
+  }
+  return startJob(args) ? json(res, 202, { started: true }) : json(res, 409, { error: 'Already running.' });
+}
+
 const validDecisions = (d) => d && typeof d === 'object' && !Array.isArray(d) && Object.values(d).every((v) => v === 'accept' || v === 'reject');
 
 http.createServer(async (req, res) => {
   if (req.url === '/ask') return req.method === 'POST' ? handleAsk(req, res) : res.writeHead(405).end();
+  if (req.url === '/plan') return req.method === 'POST' ? handleJob(req, res, []) : res.writeHead(405).end();
+  if (req.url === '/switch') {
+    if (req.method === 'GET') return json(res, 200, jobState);
+    return req.method === 'POST' ? handleJob(req, res, ['--apply']) : res.writeHead(405).end();
+  }
   if (req.url === '/decisions') {
     if (req.method === 'GET') {
       let body;
@@ -62,7 +93,7 @@ http.createServer(async (req, res) => {
   }
   let path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
   if (path === '/') path = '/index.html';
-  let file = path === '/results.json' ? 'data/results.json' : path === '/albums.json' ? 'data/tidal-album-search.json' : join('dashboard', normalize(path).replace(/^(\.\.[/\\])+/, ''));
+  let file = path === '/results.json' ? 'data/results.json' : path === '/albums.json' ? 'data/tidal-album-search.json' : path === '/plan.json' ? 'data/migration-plan.json' : join('dashboard', normalize(path).replace(/^(\.\.[/\\])+/, ''));
   if (path === '/results.json') {
     try { await access(file); } catch { file = 'dashboard/sample-results.json'; }
   }
