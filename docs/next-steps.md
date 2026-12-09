@@ -15,11 +15,9 @@ First real run (9 Dec 2026), Stefan's library against Tidal: 1,394 unique tracks
 
 - Migration has only written one small playlist to a real account so far. Liked songs and albums haven't run for real.
 - Saved albums are matched by barcode only: 51 of 143 weren't found in the dry run. Followed artists aren't copied.
-- Review decisions live in the browser, so they have to be downloaded into `data/review-decisions.json` before migrating.
 
 ## Next steps
 
-- Run the rest of the migration (`npm run migrate -- --apply`), after downloading review decisions.
 - Albums not found by barcode: search by title and artist, with a review step like tracks have.
 - Research prices, audio quality and sourced notes for the other 6 platforms.
 - Later: Apple Music (paid developer account), the AI Q&A over the sourced facts, listening-habit analysis, buy-and-own platforms.

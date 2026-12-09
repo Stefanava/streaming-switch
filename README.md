@@ -31,7 +31,7 @@ npm run migrate -- --apply --playlist "Name"   # copy one playlist to try it
 npm run migrate -- --apply # copy everything
 ```
 
-Migration needs `TIDAL_REDIRECT_URI` added to your Tidal developer app. To include "needs review" tracks you accepted, download your decisions from the dashboard into `data/review-decisions.json`.
+Migration needs `TIDAL_REDIRECT_URI` added to your Tidal developer app. "Needs review" tracks you accept in the dashboard are included: it saves your choices to `data/review-decisions.json` as you make them. Running migration again later adds any you accept afterwards.
 
 ## Tests
 

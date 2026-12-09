@@ -1,7 +1,9 @@
 import { defineConfig } from '@playwright/test';
 
+// The check starts its own server on a spare port, saving review decisions to a throwaway file,
+// so it never touches your real decisions in data/.
 export default defineConfig({
   testDir: 'tests/e2e',
-  use: { baseURL: process.env.BASE_URL || 'http://localhost:3000' },
-  webServer: { command: 'node src/serve.js', url: 'http://localhost:3000', reuseExistingServer: true },
+  use: { baseURL: process.env.BASE_URL || 'http://localhost:3100' },
+  webServer: { command: 'PORT=3100 DECISIONS_FILE="$(mktemp -d)/review-decisions.json" node src/serve.js', url: 'http://localhost:3100', reuseExistingServer: false },
 });

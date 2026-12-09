@@ -5,7 +5,7 @@
 // npm run migrate -- --apply --playlist "Name"   one playlist only, to try it first
 // npm run migrate -- --apply --only liked        just liked songs (or playlists, or albums)
 //
-// Uses your review decisions from data/review-decisions.json (the dashboard's "Download my decisions").
+// Uses your review decisions from data/review-decisions.json, which the dashboard saves as you make them.
 import { readFile, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import crypto from 'node:crypto';
@@ -27,7 +27,7 @@ const library = await readJson('data/library.json');
 const results = await readJson('data/results.json');
 if (!library || !results) throw new Error('Run npm run export:spotify and npm run compare:tidal first.');
 const decisions = await readJson('data/review-decisions.json', {});
-if (!existsSync('data/review-decisions.json')) console.log('No data/review-decisions.json, so "needs review" tracks are left out. Download it from the dashboard to include the ones you accepted.');
+if (!existsSync('data/review-decisions.json')) console.log('No data/review-decisions.json, so "needs review" tracks are left out. Review them in the dashboard (npm run dashboard) to include the ones you accept.');
 
 // Album lookups by barcode are saved, so a second run doesn't repeat them.
 const ALBUMS = 'data/tidal-albums.json';

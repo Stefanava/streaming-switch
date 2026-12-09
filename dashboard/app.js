@@ -18,7 +18,13 @@ const [results, factors] = await Promise.all([fetch('results.json').then((r) => 
 if (results.sample) $('#source-note').textContent = 'Showing sample data. Run the export and compare scripts to see your own library.';
 
 // Coverage
+// Decisions are kept in the browser and, when the local server is running, in data/review-decisions.json
+// for migration. The file wins if both exist; decisions made before the file existed are copied into it.
 const decisions = store.get('decisions', {});
+const saveDecisions = () => fetch('decisions', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.fromEntries(Object.entries(decisions).filter(([, v]) => v))) }).catch(() => {});
+const saved = await fetch('decisions').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+if (saved) { for (const k of Object.keys(decisions)) delete decisions[k]; Object.assign(decisions, saved); store.set('decisions', decisions); }
+else if (Object.keys(decisions).length) saveDecisions();
 const effectiveGrade = (r) => (r.grade === 'needs_review' && decisions[r.key] === 'accept' ? 'likely' : r.grade === 'needs_review' && decisions[r.key] === 'reject' ? 'missing' : r.grade);
 const kept = () => results.results.filter((r) => ['exact', 'likely'].includes(effectiveGrade(r))).length;
 
@@ -56,15 +62,12 @@ function renderReview() {
 function decide(key, value) {
   decisions[key] = decisions[key] === value ? undefined : value;
   store.set('decisions', decisions);
+  saveDecisions();
   renderReview(); renderCoverage(); renderMissing();
 }
 function renderMissing() {
   $('#missing-list').replaceChildren(...results.results.filter((r) => effectiveGrade(r) === 'missing').map((r) => el('li', {}, el('div', {}, ...trackLabel(r)), el('span', { class: 'meta' }, r.reason))));
 }
-$('#export-decisions').addEventListener('click', () => {
-  const blob = new Blob([JSON.stringify(decisions, null, 2)], { type: 'application/json' });
-  el('a', { href: URL.createObjectURL(blob), download: 'review-decisions.json' }).click();
-});
 
 // Platforms: facts with sources, optional ranking from the user's own weights
 const weights = store.get('weights', Object.fromEntries(factors.factors.map((f) => [f.id, 5])));

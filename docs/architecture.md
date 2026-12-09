@@ -17,7 +17,7 @@ flowchart LR
   results --> dashboard[Dashboard, static page]
   factors[dashboard/factors.json, sourced facts] --> dashboard
   dashboard -->|review decisions, weights| browser[(Browser local storage)]
-  browser -.->|download decisions| decisions[data/review-decisions.json]
+  dashboard -->|saved as you choose, via serve.js| decisions[data/review-decisions.json]
   results --> migrate[migrate.js]
   decisions --> migrate
   migrate -->|dry run| plan[data/migration-plan.json]
