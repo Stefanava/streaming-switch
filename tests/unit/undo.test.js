@@ -72,3 +72,17 @@ test('switches from before receipts can undo only the playlists they created', (
   assert.deepEqual([r.liked, r.albums, r.legacy], [[], [], true]);
   assert.equal(legacyReceipt({}, null), null);
 });
+
+test('parts an earlier switch finished are marked, unless they changed since', async () => {
+  const { markMoved, hashIds } = await import('../../src/migrate-plan.js');
+  const p = () => ({ playlists: [{ spotifyId: 'p1', targetIds: ['t1'] }, { spotifyId: 'p2', targetIds: ['t2'] }, { spotifyId: 'p3', targetIds: ['t3'] }], liked: { targetIds: ['l1'] }, albums: { targetIds: [] } });
+  const progress = {
+    playlists: { p1: { tidalId: 'x', batchesDone: 1, hash: hashIds(['t1']) }, p2: { tidalId: 'y', batchesDone: 1, hash: hashIds(['old']) } },
+    liked: { batchesDone: 1 },
+  };
+  const out = markMoved(p(), progress, { likedSame: true });
+  assert.deepEqual(out.playlists.map((x) => x.alreadyMoved), [true, false, false]); // p2 changed, p3 never sent
+  assert.equal(out.liked.alreadyMoved, true);
+  assert.equal(out.albums.alreadyMoved, false); // nothing to add isn't "moved"
+  assert.equal(markMoved(p(), progress, { likedSame: false }).liked.alreadyMoved, false);
+});

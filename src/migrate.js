@@ -14,7 +14,7 @@ import { existsSync } from 'node:fs';
 import crypto from 'node:crypto';
 import { loadEnv, need } from './env.js';
 import { createTidalClient } from './tidal.js';
-import { buildPlan, selectPlan } from './migrate-plan.js';
+import { buildPlan, selectPlan, markMoved } from './migrate-plan.js';
 import { readReceipts, writeReceipts } from './receipts.js';
 import { gradeAlbum } from './album-match.js';
 import { signIn, createTidalWriter } from './tidal-user.js';
@@ -73,6 +73,13 @@ if (toSearch.length && (!only || only === 'albums')) {
   console.log();
 }
 const plan = buildPlan(library, results, decisions, albumMatches, albumSearch);
+// Progress is saved after every request. If a part of the plan changes between runs, that part starts its
+// batches again, which is safe: playlists skip duplicates, and items already in your collection are skipped.
+const PROGRESS = 'data/migration-progress.json';
+const hash = (x) => crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
+const hashes = { liked: hash({ targetIds: plan.liked.targetIds, skipped: plan.liked.skipped }), albums: hash({ targetIds: plan.albums.targetIds, skipped: plan.albums.skipped }) };
+const progress = await readJson(PROGRESS, {});
+markMoved(plan, progress, { likedSame: progress.hashes?.liked === hashes.liked, albumsSame: progress.hashes?.albums === hashes.albums });
 await writeFile('data/migration-plan.json', JSON.stringify(plan, null, 2));
 const selectionFile = arg('--selection');
 const selection = selectionFile ? JSON.parse(await readFile(selectionFile, 'utf8'))
@@ -93,17 +100,16 @@ if (!apply) {
   process.exit(0);
 }
 
-// Progress is saved after every request. If a part of the plan changes between runs, that part starts its
-// batches again, which is safe: playlists skip duplicates, and items already in your collection are skipped.
-const PROGRESS = 'data/migration-progress.json';
-const hash = (x) => crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
-const hashes = { liked: hash(plan.liked), albums: hash(plan.albums) };
-const progress = await readJson(PROGRESS, {});
 const before = progress.hashes ?? {};
-// Playlists are checked one by one in applyPlan. Liked songs and albums start again if they changed.
-for (const k of ['liked', 'albums']) if (before[k] && before[k] !== hashes[k] && progress[k]) progress[k].batchesDone = 0;
+// Playlists are checked one by one in applyPlan. Liked songs and albums start again if they changed, and only
+// the parts in this run take the new fingerprint, so a part you left out isn't later mistaken for done.
+progress.hashes = { ...before };
+for (const k of ['liked', 'albums']) {
+  if (!chosen[k].targetIds.length) continue;
+  if (before[k] !== hashes[k] && progress[k]) progress[k].batchesDone = 0;
+  progress.hashes[k] = hashes[k];
+}
 delete progress.planHash;
-progress.hashes = { liked: hashes.liked, albums: hashes.albums };
 const token = await signIn({ clientId: need('TIDAL_CLIENT_ID'), redirectUri: process.env.TIDAL_REDIRECT_URI || 'http://127.0.0.1:8889/callback' });
 const writer = createTidalWriter({ token, countryCode });
 const receipts = await readReceipts();
@@ -113,5 +119,10 @@ const save = async (p) => { await writeFile(PROGRESS, JSON.stringify(p, null, 2)
 await save(progress);
 await applyPlan(chosen, writer, progress, save, { receipt });
 receipt.finishedAt = new Date().toISOString();
+// A run that added nothing new leaves no receipt, so there's no empty switch to undo.
+if (!receipt.playlists.length && !receipt.liked.length && !receipt.albums.length) {
+  receipts.splice(receipts.indexOf(receipt), 1);
+  console.log('Nothing new was added, so there is nothing to undo for this run.');
+}
 await writeReceipts(receipts);
 console.log('Done. New playlists are unlisted, so only you can find them until you change that in Tidal.');

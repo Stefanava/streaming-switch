@@ -2,10 +2,7 @@
 // interrupted run picks up where it stopped. Add-only: it never removes anything.
 // The receipt records exactly what this run added (new playlists, and only the liked songs and albums that
 // weren't already there), so the run can be undone later without touching anything you had before.
-import crypto from 'node:crypto';
-import { batches } from './migrate-plan.js';
-
-const hashOf = (ids) => crypto.createHash('sha256').update(ids.join(',')).digest('hex').slice(0, 16);
+import { batches, hashIds as hashOf } from './migrate-plan.js';
 
 export async function applyPlan(plan, writer, progress, save, { log = console.log, only = null, receipt = { playlists: [], liked: [], albums: [] } } = {}) {
   progress.playlists ??= {};

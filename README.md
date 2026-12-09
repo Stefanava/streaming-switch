@@ -41,7 +41,7 @@ npm run ask -- "Which has the higher audio quality, Spotify or Tidal?"
 
 Migration needs `TIDAL_REDIRECT_URI` added to your Tidal developer app. "Needs review" tracks you accept in the dashboard are included: it saves your choices to `data/review-decisions.json` as you make them. Running migration again later adds any you accept afterwards.
 
-**Undo.** Each switch saves a receipt in `data/switch-receipts.json` of exactly what it added: the playlists it created, and only the liked songs and albums that weren't already on Tidal. Undo (in the Switch step, or `npm run undo`) shows what it would remove, asks you to confirm, then removes only that, so anything you had before stays. Switches from before receipts existed can only undo the playlists they created. In the dashboard you can also choose what to copy, for example one small playlist to try it first.
+**Undo.** Each switch saves a receipt in `data/switch-receipts.json` of exactly what it added: the playlists it created, and only the liked songs and albums that weren't already on Tidal. Undo (in the Switch step, or `npm run undo`) shows what it would remove, asks you to confirm, then removes only that, so anything you had before stays. Switches from before receipts existed can only undo the playlists they created. In the dashboard you can also choose what to copy, for example one small playlist to try it first. Anything an earlier switch already finished is left out of the preview, and a run that adds nothing leaves no receipt, so there's never an empty switch to undo.
 
 ## Tests
 

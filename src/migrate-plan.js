@@ -8,6 +8,7 @@
 // - saved albums are added when Tidal has the same barcode (UPC), or a text search finds the same title
 //   and artist; a different edition is added only if the user accepted it.
 // - followed artists aren't copied yet: names alone are too ambiguous to match safely.
+import crypto from 'node:crypto';
 import { uniqueTracks } from './compare.js';
 
 const keyOf = (t) => uniqueTracks({ liked: [t], playlists: [] })[0].key;
@@ -75,6 +76,24 @@ export function selectPlan(plan, selection) {
   const liked = selection.liked ? plan.liked : none;
   const albums = selection.albums ? plan.albums : none;
   return { ...plan, playlists, liked, albums, counts: countsOf(playlists, liked, albums) };
+}
+
+// A short fingerprint of a list of ids, so a later run can tell whether a playlist changed.
+export const hashIds = (ids) => crypto.createHash('sha256').update(ids.join(',')).digest('hex').slice(0, 16);
+
+// Marks what an earlier switch already finished, from the saved progress, so the preview can leave it out
+// and nobody runs a switch (and then an undo) that adds nothing. A playlist counts as moved when every batch
+// was added and it hasn't changed since; liked songs and albums the same way. likedSame and albumsSame say
+// whether those parts are unchanged since the run that added them.
+export function markMoved(plan, progress = {}, { likedSame = false, albumsSame = false } = {}) {
+  const done = (state, ids) => !!state && state.batchesDone >= batches(ids).length;
+  for (const p of plan.playlists) {
+    const s = progress.playlists?.[p.spotifyId];
+    p.alreadyMoved = !!s?.tidalId && done(s, p.targetIds) && (!s.hash || s.hash === hashIds(p.targetIds));
+  }
+  plan.liked.alreadyMoved = likedSame && plan.liked.targetIds.length > 0 && done(progress.liked, plan.liked.targetIds);
+  plan.albums.alreadyMoved = albumsSame && plan.albums.targetIds.length > 0 && done(progress.albums, plan.albums.targetIds);
+  return plan;
 }
 
 // Splits ids into the batches Tidal accepts (at most 50 per request).

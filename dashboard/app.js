@@ -211,18 +211,26 @@ addEventListener('hashchange', () => { showStep(); $('#main').focus({ preventScr
 // the results only appear after that. The server runs the same add-only migration as npm run migrate -- --apply.
 const job = (path, body) => fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body ?? {}) })
   .then(async (r) => ({ ok: r.ok, body: await r.json().catch(() => ({})) })).catch(() => ({ ok: false, body: { error: 'Could not reach the server.' } }));
+// While a job runs, its status line shows a spinner and the latest step, and is announced politely.
 async function waitForJob(out = $('#switch-status')) {
-  for (;;) {
-    const s = await fetch('switch').then((r) => r.json()).catch(() => ({ state: 'failed', error: 'Could not reach the server.' }));
-    if (s.state !== 'running') return s;
-    out.textContent = s.step || 'Working...';
-    await new Promise((r) => setTimeout(r, 1500));
-  }
+  out.classList.add('busy');
+  try {
+    for (;;) {
+      const s = await fetch('switch').then((r) => r.json()).catch(() => ({ state: 'failed', error: 'Could not reach the server.' }));
+      if (s.state !== 'running') return s;
+      out.textContent = s.step || 'Working...';
+      await new Promise((r) => setTimeout(r, 1500));
+    }
+  } finally { out.classList.remove('busy'); }
 }
 // What to copy. Everything by default; untick parts, or pick one small playlist to try it first.
 let plan = null;
 const chosen = { playlists: new Set(), liked: true, albums: true };
-const everything = () => plan && chosen.liked && chosen.albums && chosen.playlists.size === plan.playlists.length;
+// Parts an earlier switch already finished start unticked, so a repeat run doesn't add nothing (and leave
+// nothing to undo). You can still tick one: it adds only what's new, and duplicates are skipped.
+const fresh = () => ({ playlists: plan.playlists.filter((p) => !p.alreadyMoved), liked: !plan.liked.alreadyMoved && plan.liked.targetIds.length > 0, albums: !plan.albums.alreadyMoved && plan.albums.targetIds.length > 0 });
+const everything = () => { if (!plan) return false; const f = fresh(); return chosen.liked === f.liked && chosen.albums === f.albums && chosen.playlists.size === f.playlists.length && f.playlists.every((p) => chosen.playlists.has(p.spotifyId)); };
+const movedNote = (x) => (x.alreadyMoved ? `, already on ${targetName()}` : '');
 function selectionCounts() {
   const pls = plan.playlists.filter((p) => chosen.playlists.has(p.spotifyId));
   return { playlists: pls.length, playlistTracks: pls.reduce((n, p) => n + p.targetIds.length, 0), playlistSkipped: pls.reduce((n, p) => n + p.skipped.length, 0),
@@ -237,14 +245,19 @@ function renderPlan() {
   const open = $('#plan details')?.open;
   const c = selectionCounts();
   const t = targetName();
+  const movedPl = plan.playlists.filter((p) => p.alreadyMoved).length;
+  const moved = [movedPl ? `${movedPl} ${movedPl === 1 ? 'playlist' : 'playlists'}` : '', plan.liked.alreadyMoved ? 'liked songs' : '', plan.albums.alreadyMoved ? 'saved albums' : ''].filter(Boolean);
+  const allMoved = !fresh().playlists.length && !fresh().liked && !fresh().albums;
   $('#plan').replaceChildren(
-    box('Copy everything', everything(), (e) => { const on = e.target.checked; chosen.liked = chosen.albums = on; chosen.playlists = new Set(on ? plan.playlists.map((p) => p.spotifyId) : []); renderPlan(); }, { id: 'copy-all' }),
+    allMoved ? el('p', { class: 'all-moved' }, `Everything here is already on ${t}, so there's nothing new to add. Change a call in step 2 or tick something below to send it again.`) : '',
+    box(`Copy everything not yet on ${t}`, everything(), (e) => { const on = e.target.checked, f = fresh(); chosen.liked = on && f.liked; chosen.albums = on && f.albums; chosen.playlists = new Set(on ? f.playlists.map((p) => p.spotifyId) : []); renderPlan(); }, { id: 'copy-all' }),
+    moved.length ? el('p', { class: 'note' }, `Already on ${t} from an earlier switch, so left out: ${moved.join(', ')}. Tick one below to send it again; only what's new is added.`) : '',
     el('fieldset', { class: 'choose' }, el('legend', {}, 'Or choose'),
-      box(`Liked songs (${plan.liked.targetIds.length})`, chosen.liked, (e) => { chosen.liked = e.target.checked; renderPlan(); }),
-      box(`Saved albums (${plan.albums.targetIds.length})`, chosen.albums, (e) => { chosen.albums = e.target.checked; renderPlan(); }),
+      box(`Liked songs (${plan.liked.targetIds.length}${movedNote(plan.liked)})`, chosen.liked, (e) => { chosen.liked = e.target.checked; renderPlan(); }),
+      box(`Saved albums (${plan.albums.targetIds.length}${movedNote(plan.albums)})`, chosen.albums, (e) => { chosen.albums = e.target.checked; renderPlan(); }),
       el('details', {}, el('summary', {}, `Playlists: ${chosen.playlists.size} of ${plan.playlists.length} chosen`),
         el('p', { class: 'note' }, 'Trying it out? Untick everything, then pick one small playlist.'),
-        el('div', { class: 'pl-list' }, ...plan.playlists.map((p) => box(`${p.name} (${p.targetIds.length})`, chosen.playlists.has(p.spotifyId), (e) => { e.target.checked ? chosen.playlists.add(p.spotifyId) : chosen.playlists.delete(p.spotifyId); renderPlan(); }))))),
+        el('div', { class: 'pl-list' }, ...plan.playlists.map((p) => box(`${p.name} (${p.targetIds.length}${movedNote(p)})`, chosen.playlists.has(p.spotifyId), (e) => { e.target.checked ? chosen.playlists.add(p.spotifyId) : chosen.playlists.delete(p.spotifyId); renderPlan(); }))))),
     el('div', { class: 'scroll' }, el('table', {},
       el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, 'Part'), el('th', { scope: 'col' }, 'Would add'), el('th', { scope: 'col' }, 'Left out'))),
       el('tbody', {},
@@ -260,14 +273,14 @@ function renderPlan() {
 async function loadPreview() {
   loadReceipts();
   if (!$('#switch-done').hidden) return;
-  $('#plan').replaceChildren(el('p', { class: 'note' }, 'Working out what would be added, using your calls...'));
+  $('#plan').replaceChildren(el('p', { class: 'note busy', role: 'status' }, 'Working out what would be added, using your calls...'));
   const started = await job('plan');
   const s = started.ok ? await waitForJob() : null;
   if (s?.state === 'failed') $('#switch-status').textContent = s.error;
   else $('#switch-status').textContent = started.ok ? '' : started.body.error ?? '';
   plan = await fetch('plan.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
   if (!plan?.counts) { plan = null; updateGo(); return $('#plan').replaceChildren(el('p', { class: 'note' }, 'No preview yet. Run npm run migrate in the project folder, then come back.')); }
-  if (!chosen.init) { chosen.playlists = new Set(plan.playlists.map((p) => p.spotifyId)); chosen.init = true; }
+  if (!chosen.init) { const f = fresh(); chosen.playlists = new Set(f.playlists.map((p) => p.spotifyId)); chosen.liked = f.liked; chosen.albums = f.albums; chosen.init = true; }
   renderPlan();
 }
 const nothingChosen = () => !plan || (!chosen.liked && !chosen.albums && !chosen.playlists.size);
@@ -276,10 +289,12 @@ $('#agree').addEventListener('change', updateGo);
 $('#switch-go').addEventListener('click', async () => {
   $('#switch-go').disabled = true;
   $('#switch-status').textContent = `Starting. A ${targetName()} sign-in tab will open.`;
+  $('#switch-go').setAttribute('aria-busy', 'true');
   const c = selectionCounts();
   const started = await job('switch', { agree: true, selection: { playlists: everything() ? 'all' : [...chosen.playlists], liked: chosen.liked, albums: chosen.albums } });
   if (!started.ok) { $('#switch-status').textContent = started.body.error ?? 'Could not start.'; return updateGo(); }
   const s = await waitForJob();
+  $('#switch-go').removeAttribute('aria-busy');
   if (s.state !== 'done') { $('#switch-status').textContent = s.error ?? 'Switch stopped.'; return updateGo(); }
   const of = (n, left) => `${n} of ${n + left} (${pct(n, n + left)}%)`;
   $('#done-counts').replaceChildren(...[
@@ -317,10 +332,15 @@ async function loadReceipts() {
         agree.addEventListener('change', () => { go.disabled = !agree.checked; });
         go.addEventListener('click', async () => {
           go.disabled = true;
+          go.setAttribute('aria-busy', 'true');
+          go.textContent = 'Removing...';
           status.textContent = `Starting. A ${targetName()} sign-in tab may open.`;
+          status.classList.add('busy');
           const started = await job('undo', { agree: true, id: r.id });
-          if (!started.ok) { status.textContent = started.body.error ?? 'Could not start.'; go.disabled = false; return; }
+          const idle = () => { go.removeAttribute('aria-busy'); go.textContent = `Remove from ${targetName()}`; status.classList.remove('busy'); };
+          if (!started.ok) { idle(); status.textContent = started.body.error ?? 'Could not start.'; go.disabled = false; return; }
           const s = await waitForJob(status);
+          idle();
           status.textContent = s.state === 'done' ? 'Undone.' : s.error ?? 'Undo stopped. Running it again carries on where it stopped.';
           if (s.state === 'done') loadReceipts(); else go.disabled = false;
         });

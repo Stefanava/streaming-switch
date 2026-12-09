@@ -103,3 +103,9 @@ button.danger { background:#9E2A12; border-color:#9E2A12; color:#fff; font-weigh
 .steps a.locked .dot { background:var(--line-soft); color:var(--muted); }
 .button.locked { opacity:.55; cursor:not-allowed; pointer-events:auto; }
 .next #to-switch-why:empty { display:none; }
+/* Loading: a spinner before the status text while a job runs. Static dots if you prefer less motion. */
+.busy::before { content:''; display:inline-block; width:14px; height:14px; margin-right:8px; vertical-align:-2px; border:2px solid var(--line); border-top-color:var(--accent); border-radius:50%; animation:spin .8s linear infinite; }
+@keyframes spin { to { transform:rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .busy::before { animation:none; border:0; width:auto; height:auto; content:'... '; } }
+button[aria-busy="true"] { cursor:progress; }
+.all-moved { margin:0; background:var(--tint); border-radius:12px; padding:12px 14px; font-size:14px; }
