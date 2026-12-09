@@ -12,6 +12,8 @@ PATTERN+="|${S}(vercel|netlify) +(deploy|--prod)|${S}vercel *($|[;&|])"
 PATTERN+="|${S}npm +(publish|run +(deploy|release|publish)[a-z:-]*)"
 PATTERN+="|${S}terraform +(apply|destroy)"
 PATTERN+="|${S}gh +(repo +create|repo +edit .*--visibility|release +create)"
+# This project: paid model calls (the Q&A evals with --yes, and ask). Re-grading saved results is free.
+PATTERN+="|(evals:qa|qa-run\.js)[^;&|]*--yes|${S}(npm +run +ask|node +src/ask\.js)"
 if printf '%s' "$cmd" | grep -Eq "$PATTERN"; then
   cat <<JSON
 {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"ask","permissionDecisionReason":"This may deploy, cost money, change hosted data or make something public. Check docs/deploy-and-cost.md before approving."}}

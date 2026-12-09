@@ -1,7 +1,7 @@
 # 5. Q&A answers only from sourced facts, on a capped budget
 
 - **Date:** 9 Dec 2026
-- **Status:** proposed (Stefan to review)
+- **Status:** accepted (Stefan, 9 Dec 2026)
 
 ## Context
 
@@ -21,5 +21,5 @@ People want to ask questions in their own words ("is Tidal cheaper?") rather tha
 - Answers are only as good as the facts: prices and audio quality for all 8 platforms, payouts (mostly estimates) and a few sourced notes. Anything else gets "no sourced fact".
 - The dashboard box and every answer carry a disclaimer: for demonstration only, and facts may be out of date.
 - The local cap only sees calls made from this machine. A spend limit on the API account is still needed as the real backstop.
-- The eval set (14 cases) costs about 30p a run, so it runs by hand, not in CI. Raw responses are saved so grading can be changed and re-run free with `--regrade`.
+- The eval set (14 cases) costs about 30p a run, so it runs by hand, never in CI: only when the AI part changes, and only after Stefan agrees. Raw responses are saved so grading can be changed and re-run free with `--regrade`.
 - Grading is by rules (citations, numbers, set phrases), not by a second model. It catches made-up numbers and unsourced claims with a number in them, but not a made-up claim without one.
