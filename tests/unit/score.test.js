@@ -37,3 +37,9 @@ test('weights decide how much each factor counts, and unknown values are listed'
   assert.equal(s.b.score, 98); // (0.9*1 + 1*3) / 4 = 0.975
   assert.deepEqual(s.c.unknown, ['Price']);
 });
+
+test('a platform missing a scored fact gets no score, rather than ranking on what it has', () => {
+  const platforms = [{ id: 'a', values: { coverage: 100 } }, { id: 'b', values: {} }];
+  const s = scorePlatforms(platforms, [coverage], { coverage: 5 }, value);
+  assert.equal(s.b.score, null);
+});

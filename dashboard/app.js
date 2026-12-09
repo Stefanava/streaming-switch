@@ -90,7 +90,14 @@ function renderPlatforms() {
   const sc = scores();
   const rows = [...factors.platforms].filter((p) => !(ranking && excluded[p.id]));
   if (ranking) rows.sort((a, b) => (sc[b.id].score ?? -1) - (sc[a.id].score ?? -1));
-  const fmt = (p, f) => { const v = valueFor(p, f); if (f.fromUser) return null; return v === null ? el('span', { class: 'unknown' }, 'unknown') : `${f.unit === '£' ? '£' : ''}${v}${f.unit === '%' ? '%' : ''}`; };
+  const fmt = (p, f) => {
+    if (f.fromUser) return null;
+    const v = valueFor(p, f);
+    if (v === null) return el('span', { class: 'unknown' }, f.fromResults ? 'not checked' : 'not researched');
+    const fact = p.values?.[f.id];
+    const shown = fact?.text ?? (f.levels?.[v] ?? `${f.unit === '£' ? '£' : ''}${v}${f.unit === '%' ? '%' : ''}`);
+    return fact?.source ? el('div', {}, `${shown} `, el('a', { href: fact.source, target: '_blank', rel: 'noopener' }, `source, checked ${fact.checked}`)) : shown;
+  };
   const table = el('table', {},
     el('thead', {}, el('tr', {}, el('th', {}, 'Platform'), ranking ? el('th', {}, 'Your score') : '', ...factors.factors.filter((f) => !f.fromUser).map((f) => el('th', {}, f.label)), el('th', {}, 'Friends on it'), el('th', {}, 'Notes (sourced)'), ranking ? el('th', {}, 'Rule out') : '')),
     el('tbody', {}, ...rows.map((p) => el('tr', {},

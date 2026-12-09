@@ -1,23 +1,172 @@
 {
   "_readme": "Facts only. Every value and note needs a source URL and the date it was checked. Leave value null until researched. No AI-generated judgements.",
   "factors": [
-    { "id": "coverage", "label": "Your music available", "unit": "%", "higherIsBetter": true, "fromResults": true, "scale": [0, 100] },
-    { "id": "price", "label": "Price (individual, UK, per month)", "unit": "£", "higherIsBetter": false },
-    { "id": "quality", "label": "Best audio quality", "unit": "kbps (lossless = 1411)", "higherIsBetter": true },
-    { "id": "friends", "label": "Friends on it", "unit": "", "higherIsBetter": true, "fromUser": true, "scale": [0, 1] }
+    {
+      "id": "coverage",
+      "label": "Your music available",
+      "unit": "%",
+      "higherIsBetter": true,
+      "fromResults": true,
+      "scale": [
+        0,
+        100
+      ]
+    },
+    {
+      "id": "price",
+      "label": "Price (individual, UK, per month)",
+      "unit": "£",
+      "higherIsBetter": false,
+      "note": "Lower is better. Not scored until 3 platforms have a price."
+    },
+    {
+      "id": "quality",
+      "label": "Best audio quality",
+      "unit": "level",
+      "higherIsBetter": true,
+      "scale": [
+        1,
+        4
+      ],
+      "levels": {
+        "1": "Lossy only",
+        "2": "CD lossless (16-bit/44.1 kHz)",
+        "3": "24-bit up to 48 kHz",
+        "4": "24-bit up to 192 kHz"
+      }
+    },
+    {
+      "id": "friends",
+      "label": "Friends on it",
+      "unit": "",
+      "higherIsBetter": true,
+      "fromUser": true,
+      "scale": [
+        0,
+        1
+      ]
+    }
   ],
   "platforms": [
-    { "id": "spotify", "name": "Spotify", "isSource": true, "automated": true, "values": { "price": null, "quality": null },
+    {
+      "id": "spotify",
+      "name": "Spotify",
+      "isSource": true,
+      "automated": true,
+      "values": {
+        "price": {
+          "value": 12.99,
+          "text": "£12.99 a month (Premium Individual)",
+          "source": "https://www.spotify.com/uk/premium/",
+          "checked": "2026-12-09"
+        },
+        "quality": {
+          "value": 3,
+          "text": "Lossless FLAC up to 24-bit/44.1 kHz, included in Premium",
+          "source": "https://newsroom.spotify.com/2025-09-10/lossless-listening-arrives-on-spotify-premium-with-a-richer-more-detailed-listening-experience/",
+          "checked": "2026-12-09"
+        }
+      },
       "notes": [
-        { "topic": "Ownership and politics", "text": "CEO Daniel Ek's investment firm Prima Materia led a €600m funding round in Helsing, a German defence AI company he chairs (June 2025). Several artists removed their music in protest.", "source": "https://www.npr.org/2025/09/09/nx-s1-5522297/musicians-leaving-spotify-protest-hotline-tnt-king-gizzard-and-the-lizard-wizard", "checked": "2026-12-08" },
-        { "topic": "Ownership and politics", "text": "A fact-check found no evidence that Helsing's technology is used by Israel. Helsing says it is deployed in European countries only.", "source": "https://spotlight.ebu.ch/p/behind-the-spotify-boycott-daniel", "checked": "2026-12-08" }
-      ] },
-    { "id": "tidal", "name": "Tidal", "automated": true, "values": { "price": null, "quality": null }, "notes": [] },
-    { "id": "apple-music", "name": "Apple Music", "automated": false, "apiNote": "Needs a paid Apple Developer account, so not checked automatically yet.", "values": { "price": null, "quality": null }, "notes": [] },
-    { "id": "deezer", "name": "Deezer", "automated": false, "apiNote": "New developer app sign-ups are uncertain.", "values": { "price": null, "quality": null }, "notes": [] },
-    { "id": "youtube-music", "name": "YouTube Music", "automated": false, "apiNote": "No official API.", "values": { "price": null, "quality": null }, "notes": [] },
-    { "id": "qobuz", "name": "Qobuz", "automated": false, "apiNote": "API is partner-only.", "values": { "price": null, "quality": null }, "notes": [] },
-    { "id": "amazon-music", "name": "Amazon Music", "automated": false, "apiNote": "API is in closed beta.", "values": { "price": null, "quality": null }, "notes": [] },
-    { "id": "soundcloud", "name": "SoundCloud", "automated": false, "apiNote": "Not assessed yet.", "values": { "price": null, "quality": null }, "notes": [] }
+        {
+          "topic": "Ownership and politics",
+          "text": "CEO Daniel Ek's investment firm Prima Materia led a €600m funding round in Helsing, a German defence AI company he chairs (June 2025). Several artists removed their music in protest.",
+          "source": "https://www.npr.org/2025/09/09/nx-s1-5522297/musicians-leaving-spotify-protest-hotline-tnt-king-gizzard-and-the-lizard-wizard",
+          "checked": "2026-12-08"
+        },
+        {
+          "topic": "Ownership and politics",
+          "text": "A fact-check found no evidence that Helsing's technology is used by Israel. Helsing says it is deployed in European countries only.",
+          "source": "https://spotlight.ebu.ch/p/behind-the-spotify-boycott-daniel",
+          "checked": "2026-12-08"
+        }
+      ]
+    },
+    {
+      "id": "tidal",
+      "name": "Tidal",
+      "automated": true,
+      "values": {
+        "price": {
+          "value": 11,
+          "text": "About £11 a month (Individual), as tested by What Hi-Fi. Tidal's own pricing page blocks automated checks, so confirm there.",
+          "source": "https://www.whathifi.com/tidal/review",
+          "checked": "2026-12-09"
+        },
+        "quality": {
+          "value": 4,
+          "text": "Hi-res FLAC up to 24-bit/192 kHz",
+          "source": "https://www.whathifi.com/tidal/review",
+          "checked": "2026-12-09"
+        }
+      },
+      "notes": []
+    },
+    {
+      "id": "apple-music",
+      "name": "Apple Music",
+      "automated": false,
+      "apiNote": "Needs a paid Apple Developer account, so not checked automatically yet.",
+      "values": {
+        "price": null,
+        "quality": null
+      },
+      "notes": []
+    },
+    {
+      "id": "deezer",
+      "name": "Deezer",
+      "automated": false,
+      "apiNote": "New developer app sign-ups are uncertain.",
+      "values": {
+        "price": null,
+        "quality": null
+      },
+      "notes": []
+    },
+    {
+      "id": "youtube-music",
+      "name": "YouTube Music",
+      "automated": false,
+      "apiNote": "No official API.",
+      "values": {
+        "price": null,
+        "quality": null
+      },
+      "notes": []
+    },
+    {
+      "id": "qobuz",
+      "name": "Qobuz",
+      "automated": false,
+      "apiNote": "API is partner-only.",
+      "values": {
+        "price": null,
+        "quality": null
+      },
+      "notes": []
+    },
+    {
+      "id": "amazon-music",
+      "name": "Amazon Music",
+      "automated": false,
+      "apiNote": "API is in closed beta.",
+      "values": {
+        "price": null,
+        "quality": null
+      },
+      "notes": []
+    },
+    {
+      "id": "soundcloud",
+      "name": "SoundCloud",
+      "automated": false,
+      "apiNote": "Not assessed yet.",
+      "values": {
+        "price": null,
+        "quality": null
+      },
+      "notes": []
+    }
   ]
 }

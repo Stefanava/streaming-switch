@@ -32,7 +32,9 @@ export function scorePlatforms(platforms, factors, weights, valueFor) {
       total += s * w;
       weightUsed += w;
     }
-    out[p.id] = { score: weightUsed ? Math.round((total / weightUsed) * 100) : null, unknown, skipped };
+    // A platform missing any scored fact gets no score, so it can't rank on the few facts it has.
+    const score = weightUsed && !unknown.length ? Math.round((total / weightUsed) * 100) : null;
+    out[p.id] = { score, unknown, skipped };
   }
   return out;
 }
