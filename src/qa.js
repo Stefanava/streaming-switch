@@ -4,6 +4,7 @@
 // any number in it must appear in a fact it cited, or the answer is flagged.
 import Anthropic from '@anthropic-ai/sdk';
 
+export const DISCLAIMER = 'For demonstration only. Facts may be out of date: check the sources before deciding.';
 export const NO_FACT = "I don't have a sourced fact for that.";
 
 // US dollars per million tokens. Check https://platform.claude.com/docs/en/about-claude/pricing

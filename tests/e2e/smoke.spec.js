@@ -23,4 +23,5 @@ test('Q&A says when it is not set up, without calling the model', async ({ page 
   await page.locator('#ask-input').fill('Which has the higher audio quality?');
   await page.getByRole('button', { name: 'Ask' }).click();
   await expect(page.locator('#ask-answer')).toContainText('Q&A is not set up');
+  await expect(page.locator('#ask .disclaimer').first()).toContainText('For demonstration only');
 });

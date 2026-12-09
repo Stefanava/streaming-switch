@@ -150,6 +150,7 @@ $('#ask-form').addEventListener('submit', async (e) => {
   out.replaceChildren(
     el('p', {}, a.refused ? 'The model declined to answer.' : a.answer),
     a.unsupportedNumbers?.length ? el('p', { class: 'note' }, `Check this: ${a.unsupportedNumbers.join(', ')} is not in a cited fact.`) : '',
+    el('p', { class: 'disclaimer' }, 'For demonstration only. Facts may be out of date: check the sources before deciding.'),
     a.cited.length ? el('ul', { class: 'list' }, ...a.cited.map((c) => el('li', {}, el('a', { href: c.source, target: '_blank', rel: 'noopener' }, c.id), ` checked ${c.checked}`))) : '',
   );
 });
