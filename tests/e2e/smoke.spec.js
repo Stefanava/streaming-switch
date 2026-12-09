@@ -10,4 +10,6 @@ test('dashboard shows coverage and review decisions update it', async ({ page })
   await page.locator('#review-list li').first().getByRole('button', { name: 'Close enough' }).click();
   await expect(review).toHaveText(String(before - 1));
   await expect(page.locator('#platform-table tbody tr')).toHaveCount(8);
+  // Factors too few platforms have a value for are left out of the score, and the page says so.
+  await expect(page.locator('#platform-table > .note')).toContainText('Not in the score yet');
 });

@@ -1,10 +1,10 @@
 {
   "_readme": "Facts only. Every value and note needs a source URL and the date it was checked. Leave value null until researched. No AI-generated judgements.",
   "factors": [
-    { "id": "coverage", "label": "Your music available", "unit": "%", "higherIsBetter": true, "fromResults": true },
+    { "id": "coverage", "label": "Your music available", "unit": "%", "higherIsBetter": true, "fromResults": true, "scale": [0, 100] },
     { "id": "price", "label": "Price (individual, UK, per month)", "unit": "£", "higherIsBetter": false },
     { "id": "quality", "label": "Best audio quality", "unit": "kbps (lossless = 1411)", "higherIsBetter": true },
-    { "id": "friends", "label": "Friends on it", "unit": "", "higherIsBetter": true, "fromUser": true }
+    { "id": "friends", "label": "Friends on it", "unit": "", "higherIsBetter": true, "fromUser": true, "scale": [0, 1] }
   ],
   "platforms": [
     { "id": "spotify", "name": "Spotify", "isSource": true, "automated": true, "values": { "price": null, "quality": null },

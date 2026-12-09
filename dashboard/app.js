@@ -1,4 +1,5 @@
 // Streaming Switch dashboard. Plain JavaScript, no build step.
+import { scorePlatforms, MIN_VALUES } from './score.js';
 const $ = (s) => document.querySelector(s);
 const el = (tag, attrs = {}, ...kids) => {
   const n = document.createElement(tag);
@@ -75,25 +76,7 @@ function valueFor(p, f) {
   if (f.fromUser) return friends[p.id] ? 1 : 0;
   return p.values?.[f.id]?.value ?? p.values?.[f.id] ?? null;
 }
-function scores() {
-  const out = {};
-  for (const p of factors.platforms) {
-    let total = 0, weightUsed = 0, unknown = [];
-    for (const f of factors.factors) {
-      const w = +weights[f.id]; if (!w) continue;
-      const vals = factors.platforms.map((q) => valueFor(q, f)).filter((v) => v !== null);
-      const v = valueFor(p, f);
-      if (v === null || !vals.length) { unknown.push(f.label); continue; }
-      const [min, max] = [Math.min(...vals), Math.max(...vals)];
-      if (max === min) continue; // every platform is the same here, so it can't separate them
-      let s = (v - min) / (max - min);
-      if (!f.higherIsBetter) s = 1 - s;
-      total += s * w; weightUsed += w;
-    }
-    out[p.id] = { score: weightUsed ? Math.round((total / weightUsed) * 100) : null, unknown };
-  }
-  return out;
-}
+const scores = () => scorePlatforms(factors.platforms, factors.factors, weights, valueFor);
 
 function renderWeights() {
   $('#weights').replaceChildren(...factors.factors.map((f) =>
@@ -119,7 +102,9 @@ function renderPlatforms() {
       ranking ? el('td', {}, el('input', { type: 'checkbox', onchange: () => { excluded[p.id] = true; store.set('excluded', excluded); renderPlatforms(); } })) : '',
     ))));
   const cleared = Object.keys(excluded).length && ranking ? el('button', { onclick: () => { for (const k in excluded) delete excluded[k]; store.set('excluded', excluded); renderPlatforms(); } }, `Show ruled-out platforms (${Object.keys(excluded).length})`) : '';
-  $('#platform-table').replaceChildren(table, cleared);
+  const skipped = ranking ? Object.values(sc)[0]?.skipped ?? [] : [];
+  const skipNote = skipped.length ? el('p', { class: 'note' }, `Not in the score yet, because fewer than ${MIN_VALUES} platforms have a value: ${skipped.join(', ')}.`) : '';
+  $('#platform-table').replaceChildren(skipNote, table, cleared);
 }
 
 renderWeights(); renderReview(); renderMissing(); renderCoverage();
