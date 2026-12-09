@@ -2,7 +2,7 @@
 
 ## Summary
 
-First real run (9 Dec 2026), Stefan's library against Tidal: 1,394 unique tracks, 1,331 exact, 28 likely, 7 need review, 28 missing. Migration to Tidal works on a real account: on 9 Dec 2026 it copied one 2-track playlist ("Comet is coming"), which read back from Tidal as unlisted with both tracks. The next step is the rest of the library.
+First real run (9 Dec 2026), Stefan's library against Tidal: 1,394 unique tracks, 1,331 exact, 28 likely, 7 need review, 28 missing. The whole library was migrated to Tidal on 9 Dec 2026 and checked by reading it back: 38 unlisted playlists with 849 tracks, 655 liked songs and 92 saved albums. The most useful next step is finding the 51 albums that barcodes missed.
 
 ## Known limitations
 
@@ -13,7 +13,8 @@ First real run (9 Dec 2026), Stefan's library against Tidal: 1,394 unique tracks
 - Spotify always shows 100% "your music available", because it's the source. That's correct (staying keeps everything) but it means coverage always favours staying.
 - The ranking leaves out any factor without a fixed scale until at least 3 platforms have a value, so for now it scores only coverage and friends.
 
-- Migration has only written one small playlist to a real account so far. Liked songs and albums haven't run for real.
+- 656 liked songs were sent but Tidal shows 655; the missing one hasn't been identified.
+- The first full run stopped part way: Tidal refuses a whole batch if any item is already in the collection. Fixed, and the resumed run finished without repeating anything.
 - Saved albums are matched by barcode only: 51 of 143 weren't found in the dry run. Followed artists aren't copied.
 
 ## Next steps
