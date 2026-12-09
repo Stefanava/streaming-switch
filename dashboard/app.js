@@ -270,6 +270,23 @@ function renderPlan() {
   if (focused > -1) inputs()[focused]?.focus();
   updateGo();
 }
+// Back to the preview without leaving the page: after a switch ("Switch more") or an undo ("Move it back").
+// Nothing is added until you tick the agreement and press Switch, as before.
+let preselect = null;
+function showPreview(select = null, { focus = true } = {}) {
+  preselect = select;
+  $('#switch-done').hidden = true;
+  $('#switch-preview').hidden = false;
+  $('#switch-heading').textContent = "Here's what switching would do";
+  $('#agree').checked = false;
+  chosen.init = false;
+  loadPreview();
+  if (!focus) return;
+  $('#switch-heading').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  $('#switch-heading').setAttribute('tabindex', '-1');
+  $('#switch-heading').focus({ preventScroll: true });
+}
+$('#switch-more').addEventListener('click', () => showPreview());
 async function loadPreview() {
   loadReceipts();
   if (!$('#switch-done').hidden) return;
@@ -280,7 +297,16 @@ async function loadPreview() {
   else $('#switch-status').textContent = started.ok ? '' : started.body.error ?? '';
   plan = await fetch('plan.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
   if (!plan?.counts) { plan = null; updateGo(); return $('#plan').replaceChildren(el('p', { class: 'note' }, 'No preview yet. Run npm run migrate in the project folder, then come back.')); }
-  if (!chosen.init) { const f = fresh(); chosen.playlists = new Set(f.playlists.map((p) => p.spotifyId)); chosen.liked = f.liked; chosen.albums = f.albums; chosen.init = true; }
+  if (!chosen.init) {
+    const f = fresh();
+    if (preselect) { // "Move it back" after an undo: tick exactly what was removed
+      const there = new Set(plan.playlists.map((p) => p.spotifyId));
+      chosen.playlists = new Set(preselect.playlists.filter((id) => there.has(id)));
+      chosen.liked = preselect.liked; chosen.albums = preselect.albums;
+      preselect = null;
+    } else { chosen.playlists = new Set(f.playlists.map((p) => p.spotifyId)); chosen.liked = f.liked; chosen.albums = f.albums; }
+    chosen.init = true;
+  }
   renderPlan();
 }
 const nothingChosen = () => !plan || (!chosen.liked && !chosen.albums && !chosen.playlists.size);
@@ -342,9 +368,14 @@ async function loadReceipts() {
           const s = await waitForJob(status);
           idle();
           status.textContent = s.state === 'done' ? 'Undone.' : s.error ?? 'Undo stopped. Running it again carries on where it stopped.';
-          // After an undo, what was removed counts as not moved again, so the preview offers it again.
-          if (s.state === 'done') { $('#switch-done').hidden = true; $('#switch-preview').hidden = false; $('#switch-heading').textContent = "Here's what switching would do"; chosen.init = false; loadPreview(); }
-          else go.disabled = false;
+          if (s.state !== 'done') { go.disabled = false; return; }
+          // After an undo, what was removed counts as not moved again. Offer to move it straight back.
+          const removed = [r.playlists.length ? `${r.playlists.length} ${r.playlists.length === 1 ? 'playlist' : 'playlists'}` : '', r.liked ? `${r.liked} liked songs` : '', r.albums ? `${r.albums} albums` : ''].filter(Boolean).join(', ');
+          const back = el('button', { type: 'button', class: 'primary' }, `Move it back to ${targetName()}`);
+          back.addEventListener('click', () => { $('#undo-done').hidden = true; showPreview({ playlists: r.playlists.map((p) => p.spotifyId).filter(Boolean), liked: r.liked > 0, albums: r.albums > 0 }); });
+          $('#undo-done').replaceChildren(el('p', {}, `Undone: removed ${removed} from ${targetName()}.`), back);
+          $('#undo-done').hidden = false;
+          showPreview(null, { focus: false }); back.focus();
         });
         return el('div', { class: 'undo-confirm' }, el('label', { class: 'check' }, agree, `I understand this removes these from ${targetName()}`), go, status);
       })());

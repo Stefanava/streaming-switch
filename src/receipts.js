@@ -32,5 +32,5 @@ export async function writeReceipts(receipts, file = RECEIPTS) {
 // What undoing a receipt would remove, for the preview.
 export const undoSummary = (r) => ({
   id: r.id, target: r.target ?? 'tidal', legacy: !!r.legacy, finishedAt: r.finishedAt ?? null, undone: !!r.undo?.finishedAt,
-  playlists: r.playlists.map((p) => ({ name: p.name, tracks: p.tracks })), liked: r.liked.length, albums: r.albums.length,
+  playlists: r.playlists.map((p) => ({ name: p.name, tracks: p.tracks, spotifyId: p.spotifyId })), liked: r.liked.length, albums: r.albums.length,
 });

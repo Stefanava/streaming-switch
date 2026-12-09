@@ -113,10 +113,12 @@
       <h2>Added to <span class="target-name">Tidal</span></h2>
       <div id="done-counts" class="counts"></div>
       <p class="note">Change a call later? Running Switch again adds only what's new. Changed your mind? Undo it below.</p>
+      <button type="button" id="switch-more" class="primary">Switch more</button>
     </section>
     <section id="undo" class="card" hidden>
       <h2>Undo a switch</h2>
       <p class="note">Each switch keeps a receipt of exactly what it added. Undo removes only that: anything you already had stays.</p>
+      <div id="undo-done" class="undo-done" role="status" hidden></div>
       <ul id="undo-list" class="list"></ul>
     </section>
   </div>
