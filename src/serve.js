@@ -16,7 +16,7 @@ http.createServer(async (req, res) => {
   if (req.url === '/decisions') {
     if (req.method === 'GET') {
       let body;
-      try { body = await readFile(DECISIONS); } catch { return res.writeHead(404).end('{}'); }
+      try { body = await readFile(DECISIONS); } catch { body = 'null'; } // none saved yet
       return res.writeHead(200, { 'Content-Type': 'application/json' }).end(body);
     }
     if (req.method === 'PUT') {
@@ -33,13 +33,13 @@ http.createServer(async (req, res) => {
   }
   let path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
   if (path === '/') path = '/index.html';
-  let file = path === '/results.json' ? 'data/results.json' : join('dashboard', normalize(path).replace(/^(\.\.[/\\])+/, ''));
+  let file = path === '/results.json' ? 'data/results.json' : path === '/albums.json' ? 'data/tidal-album-search.json' : join('dashboard', normalize(path).replace(/^(\.\.[/\\])+/, ''));
   if (path === '/results.json') {
     try { await access(file); } catch { file = 'dashboard/sample-results.json'; }
   }
   try {
     const body = await readFile(file);
-    res.writeHead(200, { 'Content-Type': types[extname(file)] || 'text/plain' });
+    res.writeHead(200, { 'Content-Type': types[extname(file)] || 'text/plain', 'Cache-Control': 'no-store' });
     res.end(body);
   } catch {
     res.writeHead(404).end('Not found');

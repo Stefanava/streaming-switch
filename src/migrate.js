@@ -12,6 +12,7 @@ import crypto from 'node:crypto';
 import { loadEnv, need } from './env.js';
 import { createTidalClient } from './tidal.js';
 import { buildPlan } from './migrate-plan.js';
+import { gradeAlbum } from './album-match.js';
 import { signIn, createTidalWriter } from './tidal-user.js';
 import { applyPlan } from './migrate-apply.js';
 
@@ -49,7 +50,25 @@ if (toLookUp.length && (!only || only === 'albums')) {
   console.log();
 }
 
-const plan = buildPlan(library, results, decisions, albumMatches);
+// Albums the barcode missed are searched by title and artist. Results are saved, and graded again each run.
+const SEARCH = 'data/tidal-album-search.json';
+const albumSearch = await readJson(SEARCH, {});
+const toSearch = (library.albums ?? []).filter((a) => !albumMatches[a.spotifyId] && !(a.spotifyId in albumSearch));
+if (toSearch.length && (!only || only === 'albums')) {
+  const tidal = createTidalClient({ clientId: need('TIDAL_CLIENT_ID'), clientSecret: need('TIDAL_CLIENT_SECRET'), countryCode });
+  let n = 0;
+  for (const a of toSearch) {
+    try {
+      albumSearch[a.spotifyId] = { title: a.title, artists: a.artists, ...gradeAlbum(a, await tidal.searchAlbums(`${a.title} ${a.artists[0] ?? ''}`)) };
+    } catch (err) {
+      console.error(`\nAlbum search "${a.title}": ${err.message.slice(0, 150)}`);
+    }
+    process.stdout.write(`\rSearching Tidal for albums the barcode missed: ${++n}/${toSearch.length}   `);
+  }
+  await writeFile(SEARCH, JSON.stringify(albumSearch, null, 2));
+  console.log();
+}
+const plan = buildPlan(library, results, decisions, albumMatches, albumSearch);
 if (onePlaylist) {
   plan.playlists = plan.playlists.filter((p) => p.name === onePlaylist);
   if (!plan.playlists.length) throw new Error(`No owned playlist called "${onePlaylist}"`);

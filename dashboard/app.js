@@ -42,7 +42,8 @@ function renderCoverage() {
     el('tr', {}, el('td', {}, name), el('td', {}, String(s.total)), el('td', {}, `${pct(s.found, s.total)}%`), el('td', {}, String(s.review)), el('td', {}, String(s.missing)))));
   const unreadable = (results.library?.playlists ?? []).filter((p) => !p.owned).length;
   $('#unreadable').textContent = unreadable ? `${unreadable} followed playlists couldn't be read, because Spotify only lets personal apps read playlists you own or collaborate on.` : '';
-  $('#review-count').textContent = results.results.filter((r) => r.grade === 'needs_review' && !decisions[r.key]).length || '';
+  const albumsLeft = Object.entries(albumSearch).filter(([id, a]) => a.grade === 'needs_review' && !decisions[`album:${id}`]).length;
+  $('#review-count').textContent = results.results.filter((r) => r.grade === 'needs_review' && !decisions[r.key]).length + albumsLeft || '';
   renderPlatforms();
 }
 
@@ -59,11 +60,26 @@ function renderReview() {
     return li;
   }));
 }
+// Albums Tidal only has in another edition, from the migration's album search (if it has run).
+const albumSearch = await fetch('albums.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+function renderAlbumReview() {
+  const items = Object.entries(albumSearch).filter(([, a]) => a.grade === 'needs_review');
+  $('#album-review').hidden = !items.length;
+  $('#album-review-list').replaceChildren(...items.map(([id, a]) => {
+    const key = `album:${id}`;
+    return el('li', { class: decisions[key] === 'accept' ? 'accepted' : decisions[key] === 'reject' ? 'rejected' : '' },
+      el('div', {}, el('strong', {}, a.title), ' ', el('span', { class: 'meta' }, a.artists.join(', ')), el('div', { class: 'meta' }, `Found: ${a.candidate?.title ?? '?'}`)),
+      el('div', {},
+        el('button', { class: decisions[key] === 'accept' ? 'on' : '', onclick: () => decide(key, 'accept') }, 'Close enough'),
+        ' ',
+        el('button', { class: decisions[key] === 'reject' ? 'on' : '', onclick: () => decide(key, 'reject') }, 'Not the same')));
+  }));
+}
 function decide(key, value) {
   decisions[key] = decisions[key] === value ? undefined : value;
   store.set('decisions', decisions);
   saveDecisions();
-  renderReview(); renderCoverage(); renderMissing();
+  renderReview(); renderAlbumReview(); renderCoverage(); renderMissing();
 }
 function renderMissing() {
   $('#missing-list').replaceChildren(...results.results.filter((r) => effectiveGrade(r) === 'missing').map((r) => el('li', {}, el('div', {}, ...trackLabel(r)), el('span', { class: 'meta' }, r.reason))));
@@ -117,4 +133,4 @@ function renderPlatforms() {
   $('#platform-table').replaceChildren(skipNote, table, cleared);
 }
 
-renderWeights(); renderReview(); renderMissing(); renderCoverage();
+renderWeights(); renderReview(); renderAlbumReview(); renderMissing(); renderCoverage();

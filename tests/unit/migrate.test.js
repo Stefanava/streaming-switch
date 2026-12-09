@@ -110,3 +110,10 @@ test('when Tidal refuses a batch because some items are already there, the rest 
   assert.deepEqual(added, ['t1', 't3']);
   assert.equal(out.alreadyThere, 1);
 });
+
+test('albums found by search: same edition added, a different edition only if accepted', () => {
+  const lib = { ...library, albums: [{ spotifyId: 's1', title: 'SOUR', artists: ['A'] }, { spotifyId: 's2', title: 'GUTS (spilled)', artists: ['A'] }] };
+  const search = { s1: { grade: 'likely', candidate: { tidalId: 'tS' } }, s2: { grade: 'needs_review', candidate: { tidalId: 'tG' } } };
+  assert.deepEqual(buildPlan(lib, results, {}, {}, search).albums.tidalIds, ['tS']);
+  assert.deepEqual(buildPlan(lib, results, { 'album:s2': 'accept' }, {}, search).albums.tidalIds, ['tS', 'tG']);
+});

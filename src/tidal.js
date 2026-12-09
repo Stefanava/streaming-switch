@@ -67,6 +67,22 @@ export function createTidalClient({ clientId, clientSecret, countryCode = 'GB', 
       const doc = await get('/albums', { 'filter[barcodeId]': upc });
       return (Array.isArray(doc.data) ? doc.data : []).filter((r) => r.type === 'albums').map((r) => ({ tidalId: r.id, title: r.attributes?.title }));
     },
+    // Album search by text, for albums whose barcode differs on Tidal (often a different regional edition).
+    async searchAlbums(query) {
+      const q = query.replace(/\s+/g, ' ').trim();
+      const doc = await get('/searchResults', { 'filter[query]': q, include: 'albums' });
+      const result = Array.isArray(doc.data) ? doc.data[0] : doc.data;
+      const ids = (result?.relationships?.albums?.data ?? []).map((r) => r.id).slice(0, 10);
+      if (!ids.length) return [];
+      const albums = await get('/albums', { 'filter[id]': ids.join(','), include: 'artists' });
+      const names = new Map((albums.included ?? []).filter((r) => r.type === 'artists').map((r) => [r.id, r.attributes?.name]));
+      return (Array.isArray(albums.data) ? albums.data : []).map((r) => ({
+        tidalId: r.id,
+        title: r.attributes?.title ?? '',
+        artists: (r.relationships?.artists?.data ?? []).map((a) => names.get(a.id)).filter(Boolean),
+        tracks: r.attributes?.numberOfItems ?? null,
+      }));
+    },
     async byIsrc(isrc) {
       return toTracks(await get('/tracks', { 'filter[isrc]': isrc, include: 'artists' }));
     },

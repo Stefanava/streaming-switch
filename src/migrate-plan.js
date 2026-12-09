@@ -5,7 +5,8 @@
 // - exact and likely matches are added; "needs review" only if the user accepted it; missing never.
 // - only playlists the user owns are copied (others can't be read, and aren't theirs to copy).
 // - liked songs are added oldest first, so Tidal's "date added" order matches Spotify's.
-// - saved albums are added when Tidal has the same barcode (UPC).
+// - saved albums are added when Tidal has the same barcode (UPC), or a text search finds the same title
+//   and artist; a different edition is added only if the user accepted it.
 // - followed artists aren't copied yet: names alone are too ambiguous to match safely.
 import { uniqueTracks } from './compare.js';
 
@@ -35,7 +36,7 @@ function tracksFor(list, byKey, decisions, { unique = false } = {}) {
   return { tidalIds, skipped };
 }
 
-export function buildPlan(library, results, decisions = {}, albumMatches = {}) {
+export function buildPlan(library, results, decisions = {}, albumMatches = {}, albumSearch = {}) {
   const byKey = new Map(results.results.map((r) => [r.key, r]));
   const playlists = library.playlists
     .filter((p) => p.owned && p.tracks.length)
@@ -43,10 +44,12 @@ export function buildPlan(library, results, decisions = {}, albumMatches = {}) {
   const liked = tracksFor([...library.liked].reverse(), byKey, decisions, { unique: true });
   const albums = { tidalIds: [], skipped: [] };
   for (const a of library.albums ?? []) {
-    const id = albumMatches[a.spotifyId];
+    const found = albumSearch[a.spotifyId];
+    const accepted = found?.grade === 'likely' || (found?.grade === 'needs_review' && decisions[`album:${a.spotifyId}`] === 'accept');
+    const id = albumMatches[a.spotifyId] || (accepted ? found.candidate.tidalId : null);
     if (id && albums.tidalIds.includes(id)) albums.skipped.push({ title: a.title, artists: a.artists, reason: 'same Tidal album as another saved album' });
     else if (id) albums.tidalIds.push(id);
-    else albums.skipped.push({ title: a.title, artists: a.artists, reason: a.upc ? 'no Tidal album with the same barcode' : 'no barcode from Spotify' });
+    else albums.skipped.push({ title: a.title, artists: a.artists, reason: found?.grade === 'needs_review' ? (decisions[`album:${a.spotifyId}`] === 'reject' ? 'you said not the same' : 'needs review, not decided') : found ? found.reason : 'no Tidal album with the same barcode' });
   }
   const notCopied = {
     playlists: library.playlists.filter((p) => !p.owned).map((p) => p.name),

@@ -2,7 +2,7 @@
 
 ## Summary
 
-First real run (9 Dec 2026), Stefan's library against Tidal: 1,394 unique tracks: 1,334 exact (96%), 28 likely (2%), 7 need review, 25 missing (2%). The whole library was migrated to Tidal on 9 Dec 2026 and checked by reading it back: 38 unlisted playlists with 853 of 867 tracks (98%), 660 of 681 liked songs (97%) and 92 of 144 saved albums (64%). The most useful next step is finding the 51 albums that barcodes missed.
+First real run (9 Dec 2026), Stefan's library against Tidal: 1,394 unique tracks: 1,334 exact (96%), 28 likely (2%), 7 need review, 25 missing (2%). The whole library was migrated to Tidal on 9 Dec 2026 and checked by reading it back: 38 unlisted playlists with 853 of 867 tracks (98%), 660 of 681 liked songs (97%) and 92 of 144 saved albums (64%). Albums the barcode missed are now found by title and artist search, bringing saved albums to 136 of 144 (94%).
 
 ## Known limitations
 
@@ -14,10 +14,9 @@ First real run (9 Dec 2026), Stefan's library against Tidal: 1,394 unique tracks
 - The ranking leaves out any factor without a fixed scale until at least 3 platforms have a value, so for now it scores only coverage and friends.
 
 - The first full run stopped part way: Tidal refuses a whole batch if any item is already in the collection. Fixed, and the resumed run finished without repeating anything.
-- Saved albums are matched by barcode only: 51 of 143 weren't found in the dry run. Followed artists aren't copied.
+- 6 saved albums aren't on Tidal under the same title and artist, and 2 are a different edition for the user to review. Followed artists aren't copied.
 
 ## Next steps
 
-- Albums not found by barcode: search by title and artist, with a review step like tracks have.
 - Research prices, audio quality and sourced notes for the other 6 platforms.
 - Later: Apple Music (paid developer account), the AI Q&A over the sourced facts, listening-habit analysis, buy-and-own platforms.
