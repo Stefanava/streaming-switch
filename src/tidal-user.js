@@ -1,5 +1,5 @@
 // Tidal user sign-in (Authorization Code with PKCE) and the write calls migration needs.
-// Writes are add-only: this module has no way to send DELETE, PATCH or PUT.
+// Writes are add-only: this module has no way to send DELETE, PATCH or PUT. Its only reads check what exists.
 import http from 'node:http';
 import crypto from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
@@ -15,6 +15,35 @@ const log = (...a) => DEBUG && console.error('[tidal-user]', ...a);
 const b64url = (buf) => buf.toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
 // Signs in once, then reuses or refreshes the saved token (kept in data/, which is gitignored).
+// The saved sign-in if it's still usable (refreshing it if needed), without ever opening a sign-in page.
+// Used for read-only checks, so the preview can look at your Tidal account only if you're already signed in.
+export async function savedToken({ clientId, cacheFile = 'data/tidal-token.json' }) {
+  if (!existsSync(cacheFile)) return null;
+  const saved = JSON.parse(await readFile(cacheFile, 'utf8'));
+  if (saved.scope !== SCOPES) return null;
+  if (Date.now() < saved.expiresAt - 60000) return saved.accessToken;
+  if (!saved.refreshToken) return null;
+  const fresh = await tokenRequest({ grant_type: 'refresh_token', refresh_token: saved.refreshToken, client_id: clientId }).catch(() => null);
+  return fresh ? save(cacheFile, fresh, saved.refreshToken) : null;
+}
+
+// Which of these playlists still exist in your Tidal account. Read-only (GET). A playlist you deleted in
+// Tidal comes back 404, so the switch knows to create it again instead of trusting saved progress.
+export async function existingPlaylists(token, ids, { fetchImpl = fetch, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), countryCode = 'GB' } = {}) {
+  const found = new Set();
+  for (const id of ids) {
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const res = await fetchImpl(`${API}/playlists/${id}?countryCode=${countryCode}`, { headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.api+json' } });
+      if (res.status === 429 || res.status >= 500) { await sleep((+res.headers?.get?.('retry-after') || 2 ** attempt) * 1000); continue; }
+      if (res.ok) found.add(id);
+      else if (res.status !== 404) throw new Error(`Tidal GET /playlists/${id}: ${res.status}`);
+      break;
+    }
+    await sleep(300); // gentle on the rate limit
+  }
+  return found;
+}
+
 export async function signIn({ clientId, redirectUri, cacheFile = 'data/tidal-token.json' }) {
   if (existsSync(cacheFile)) {
     const saved = JSON.parse(await readFile(cacheFile, 'utf8'));

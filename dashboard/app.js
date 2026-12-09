@@ -251,7 +251,7 @@ function renderPlan() {
   $('#plan').replaceChildren(
     allMoved ? el('p', { class: 'all-moved' }, `Everything here is already on ${t}, so there's nothing new to add. Change a call in step 2 or tick something below to send it again.`) : '',
     box(`Copy everything not yet on ${t}`, everything(), (e) => { const on = e.target.checked, f = fresh(); chosen.liked = on && f.liked; chosen.albums = on && f.albums; chosen.playlists = new Set(on ? f.playlists.map((p) => p.spotifyId) : []); renderPlan(); }, { id: 'copy-all' }),
-    moved.length ? el('p', { class: 'note' }, `Already on ${t} from an earlier switch, so left out: ${moved.join(', ')}. Tick one below to send it again; only what's new is added.`) : '',
+    moved.length ? el('p', { class: 'note' }, `Already on ${t} from an earlier switch, so left out: ${moved.join(', ')}. Tick one below to send it again; only what's new is added.${plan.checkedLive ? '' : ` This is from saved progress: you're not signed in to ${t}, so it couldn't be checked. Switching checks again after you sign in.`}`) : '',
     el('fieldset', { class: 'choose' }, el('legend', {}, 'Or choose'),
       box(`Liked songs (${plan.liked.targetIds.length}${movedNote(plan.liked)})`, chosen.liked, (e) => { chosen.liked = e.target.checked; renderPlan(); }),
       box(`Saved albums (${plan.albums.targetIds.length}${movedNote(plan.albums)})`, chosen.albums, (e) => { chosen.albums = e.target.checked; renderPlan(); }),

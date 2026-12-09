@@ -117,3 +117,17 @@ test('albums found by search: same edition added, a different edition only if ac
   assert.deepEqual(buildPlan(lib, results, {}, {}, search).albums.targetIds, ['tS']);
   assert.deepEqual(buildPlan(lib, results, { 'album:s2': 'accept' }, {}, search).albums.targetIds, ['tS', 'tG']);
 });
+
+test('checking which copied playlists still exist only reads, and treats 404 as deleted', async () => {
+  const { existingPlaylists } = await import('../../src/tidal-user.js');
+  const sent = [];
+  let limited = true;
+  const fetchImpl = async (url, opts) => {
+    sent.push(opts?.method ?? 'GET');
+    if (url.includes('/slow') && limited) { limited = false; return { ok: false, status: 429, headers: { get: () => '0' } }; }
+    return url.includes('/gone') ? { ok: false, status: 404 } : { ok: true, status: 200 };
+  };
+  const found = await existingPlaylists('x', ['here', 'gone', 'slow'], { fetchImpl, sleep: async () => {} });
+  assert.deepEqual([...found], ['here', 'slow']);
+  assert.ok(sent.every((m) => m === 'GET'));
+});

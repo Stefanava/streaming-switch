@@ -17,7 +17,7 @@ import { createTidalClient } from './tidal.js';
 import { buildPlan, selectPlan, markMoved } from './migrate-plan.js';
 import { readReceipts, writeReceipts } from './receipts.js';
 import { gradeAlbum } from './album-match.js';
-import { signIn, createTidalWriter } from './tidal-user.js';
+import { signIn, savedToken, existingPlaylists, createTidalWriter } from './tidal-user.js';
 import { applyPlan } from './migrate-apply.js';
 
 loadEnv();
@@ -79,6 +79,22 @@ const PROGRESS = 'data/migration-progress.json';
 const hash = (x) => crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
 const hashes = { liked: hash({ targetIds: plan.liked.targetIds, skipped: plan.liked.skipped }), albums: hash({ targetIds: plan.albums.targetIds, skipped: plan.albums.skipped }) };
 const progress = await readJson(PROGRESS, {});
+// Saved progress can be out of date, for example if you deleted the copied playlists in Tidal. If you're
+// already signed in (or this run will sign in), check the playlists still exist and forget any that don't,
+// so they're offered again and the next switch creates them afresh.
+async function forgetDeletedPlaylists(token) {
+  const states = Object.entries(progress.playlists ?? {}).filter(([, s]) => s.tidalId);
+  if (!token || !states.length) return false;
+  const found = await existingPlaylists(token, states.map(([, s]) => s.tidalId), { countryCode });
+  const gone = states.filter(([, s]) => !found.has(s.tidalId));
+  for (const [id] of gone) delete progress.playlists[id];
+  if (gone.length) {
+    await writeFile(PROGRESS, JSON.stringify(progress, null, 2));
+    console.log(`${gone.length} copied playlists are no longer on Tidal, so they'll be copied again.`);
+  }
+  return true;
+}
+plan.checkedLive = await forgetDeletedPlaylists(await savedToken({ clientId: need('TIDAL_CLIENT_ID') }).catch(() => null)).catch((err) => { console.error(`Couldn't check Tidal: ${err.message}`); return false; });
 markMoved(plan, progress, { likedSame: progress.hashes?.liked === hashes.liked, albumsSame: progress.hashes?.albums === hashes.albums });
 await writeFile('data/migration-plan.json', JSON.stringify(plan, null, 2));
 const selectionFile = arg('--selection');
@@ -111,6 +127,7 @@ for (const k of ['liked', 'albums']) {
 }
 delete progress.planHash;
 const token = await signIn({ clientId: need('TIDAL_CLIENT_ID'), redirectUri: process.env.TIDAL_REDIRECT_URI || 'http://127.0.0.1:8889/callback' });
+if (!plan.checkedLive) await forgetDeletedPlaylists(token); // never add to a playlist that's been deleted
 const writer = createTidalWriter({ token, countryCode });
 const receipts = await readReceipts();
 const receipt = { id: new Date().toISOString(), target: 'tidal', playlists: [], liked: [], albums: [] };

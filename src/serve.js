@@ -91,7 +91,7 @@ http.createServer(async (req, res) => {
   if (req.url === '/ask') return req.method === 'POST' ? handleAsk(req, res) : res.writeHead(405).end();
   if (req.url === '/plan') return req.method === 'POST' ? handleJob(req, res, 'plan') : res.writeHead(405).end();
   if (req.url === '/undo') return req.method === 'POST' ? handleJob(req, res, 'undo') : res.writeHead(405).end();
-  if (req.url === '/receipts') return json(res, 200, (await readReceipts()).map(undoSummary).reverse());
+  if (req.url === '/receipts') return json(res, 200, (await readReceipts()).filter((r) => r.playlists.length || r.liked.length || r.albums.length).map(undoSummary).reverse());
   if (req.url === '/switch') {
     if (req.method === 'GET') return json(res, 200, jobState);
     return req.method === 'POST' ? handleJob(req, res, 'switch') : res.writeHead(405).end();
