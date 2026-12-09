@@ -1,6 +1,6 @@
 # Changes here will be overwritten by Copier; NEVER EDIT MANUALLY
 _commit: v0.2.0
-_src_path: /Users/stefanavanessian/Sites/idea-to-prototype
+_src_path: gh:Stefanava/idea-to-prototype
 calls_ai_model: false
 goal: Help people decide which music streaming platform suits them before they move,
     comparing catalogue coverage, their listening, ethics (with cited sources) and
