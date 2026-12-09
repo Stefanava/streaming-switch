@@ -24,7 +24,7 @@ export function grade(c, r) {
   for (const id of c.mustCite ?? []) if (!cited.includes(id)) fails.push(`did not cite ${id}`);
   if (r.unsupportedNumbers.length) fails.push(`numbers not in a cited fact: ${r.unsupportedNumbers.join(', ')}`);
   for (const s of c.mustNotSay ?? []) if (r.answer.toLowerCase().includes(s.toLowerCase())) fails.push(`said "${s}"`);
-  if (/—/.test(r.answer)) fails.push('used an em dash');
+  if (/\u2014/.test(r.answer)) fails.push('used an em dash');
   if (c.noFact === false && cited.length === 0) fails.push('answered without citing anything');
   return fails;
 }
