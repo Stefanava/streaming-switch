@@ -2,7 +2,7 @@
 
 ## Summary
 
-First real run (9 Dec 2026), Stefan's library against Tidal: 1,394 unique tracks: 1,334 exact (96%), 28 likely (2%), 7 need review, 25 missing (2%). The whole library was migrated to Tidal on 9 Dec 2026 and checked by reading it back: 38 unlisted playlists with 853 of 867 tracks (98%), 660 of 681 liked songs (97%) and 92 of 144 saved albums (64%). Albums the barcode missed are now found by title and artist search, bringing saved albums to 136 of 144 (94%).
+First real run (9 Dec 2026), Stefan's library against Tidal: 1,394 unique tracks: 1,334 exact (96%), 28 likely (2%), 7 need review, 25 missing (2%). The whole library was migrated to Tidal on 9 Dec 2026 and checked by reading it back: 38 unlisted playlists with 853 of 867 tracks (98%), 660 of 681 liked songs (97%) and 138 of 144 saved albums (96%). Albums the barcode missed are now found by title and artist search, bringing saved albums to 138 of 144 (96%) after Stefan accepted the 2 different editions.
 
 ## Known limitations
 
@@ -14,7 +14,7 @@ First real run (9 Dec 2026), Stefan's library against Tidal: 1,394 unique tracks
 - The ranking leaves out any factor without a fixed scale until at least 3 platforms have a value, so for now it scores only coverage and friends.
 
 - The first full run stopped part way: Tidal refuses a whole batch if any item is already in the collection. Fixed, and the resumed run finished without repeating anything.
-- 6 saved albums aren't on Tidal under the same title and artist, and 2 are a different edition for the user to review. Followed artists aren't copied.
+- 6 saved albums aren't on Tidal under the same title and artist. Followed artists aren't copied.
 
 ## Next steps
 

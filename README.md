@@ -6,7 +6,7 @@ Decide which music streaming platform suits you before you move: see what you'd 
 
 - **What it does now:** exports your Spotify library, checks every track against Tidal's catalogue, and shows the result in a local dashboard. Each track is an exact match (same ISRC), a likely match, needs review (only a live, remix, edit or other version exists), or missing. You confirm or reject the uncertain ones. A platforms table compares 8 services on facts with sources, with an optional ranking from weights you set.
 - **Status:** first prototype, run on a real library: of 1,394 tracks, 1,334 (96%) matched Tidal exactly by ISRC, 28 (2%) likely, 7 need review and 25 (2%) are missing.
-- **Migration to Tidal:** copies owned playlists, liked songs and saved albums. Dry run by default, add-only, new playlists unlisted, resumable. Run on the same library on 9 Dec 2026 and read back from Tidal: 38 playlists with 853 of 867 tracks (98%), 660 of 681 liked songs (97%) and 92 of 144 albums (64%). See [decision 4](docs/decisions/0004-add-only-migration.md).
+- **Migration to Tidal:** copies owned playlists, liked songs and saved albums. Dry run by default, add-only, new playlists unlisted, resumable. Run on the same library on 9 Dec 2026 and read back from Tidal: 38 playlists with 853 of 867 tracks (98%), 660 of 681 liked songs (97%) and 138 of 144 albums (96%). See [decision 4](docs/decisions/0004-add-only-migration.md).
 - **Architecture:** local Node scripts and a static page, no server or database. See [docs/architecture.md](docs/architecture.md).
 - **Key decisions:** Spotify and Tidal first, ethics as cited facts only, add-only migration. See [docs/decisions/](docs/decisions/).
 - **Cost:** nothing to run. See [docs/deploy-and-cost.md](docs/deploy-and-cost.md).
