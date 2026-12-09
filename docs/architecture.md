@@ -2,7 +2,7 @@
 
 ## Summary
 
-Three local steps, each writing a file the next one reads. No server, database or hosting. The matcher is pure functions, so it's unit tested and evaluated without any API.
+Three local steps, each writing a file the next one reads, then an optional migration step that writes to Tidal. No server, database or hosting. The matcher is pure functions, so it's unit tested and evaluated without any API.
 
 ## Diagram
 
@@ -17,6 +17,11 @@ flowchart LR
   results --> dashboard[Dashboard, static page]
   factors[dashboard/factors.json, sourced facts] --> dashboard
   dashboard -->|review decisions, weights| browser[(Browser local storage)]
+  browser -.->|download decisions| decisions[data/review-decisions.json]
+  results --> migrate[migrate.js]
+  decisions --> migrate
+  migrate -->|dry run| plan[data/migration-plan.json]
+  migrate -->|--apply, PKCE sign-in, POST only| tidalUser[(Tidal account)]
 ```
 
 ## Detail
@@ -24,3 +29,4 @@ flowchart LR
 - **Matching order:** ISRC lookup first (exact). If that fails, a text search for title and first artist, then grading on normalised title, artist overlap, version tags (live, remix, edit, acoustic, re-recording) and length within 3 seconds. Remasters and mono or stereo count as the same recording.
 - **Grades:** exact, likely, needs review, missing. Only "needs review" asks the user.
 - **Platform factors:** facts in `dashboard/factors.json`, each with a source URL and the date checked. The optional ranking (`dashboard/score.js`) puts each factor on a 0 to 1 scale, using a fixed scale where `factors.json` gives one (coverage 0 to 100%, friends yes or no). Other factors are scaled between the lowest and highest known values, but only once at least 3 platforms have one, since with two the scores can only be 0 or 100. The user's sliders weight the result. Ethics notes are shown, never scored.
+- **Migration:** `migrate-plan.js` works out what to add (pure, unit tested). `tidal-user.js` signs in with PKCE, caches the token in `data/`, and can only POST. `migrate-apply.js` runs the plan in batches of 50 and saves progress after each request. See decision 4.

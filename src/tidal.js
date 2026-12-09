@@ -62,6 +62,11 @@ export function createTidalClient({ clientId, clientSecret, countryCode = 'GB', 
   }
 
   return {
+    // Albums by barcode (UPC/EAN), for copying saved albums. Returns Tidal album ids.
+    async albumsByBarcode(upc) {
+      const doc = await get('/albums', { 'filter[barcodeId]': upc });
+      return (Array.isArray(doc.data) ? doc.data : []).filter((r) => r.type === 'albums').map((r) => ({ tidalId: r.id, title: r.attributes?.title }));
+    },
     async byIsrc(isrc) {
       return toTracks(await get('/tracks', { 'filter[isrc]': isrc, include: 'artists' }));
     },

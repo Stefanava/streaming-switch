@@ -2,7 +2,7 @@
 
 ## Summary
 
-First real run (9 Dec 2026), Stefan's library against Tidal: 1,394 unique tracks, 1,331 exact, 28 likely, 7 need review, 28 missing. The most useful next step is migration to Tidal, since the coverage side now works and Spotify and Tidal facts are in.
+First real run (9 Dec 2026), Stefan's library against Tidal: 1,394 unique tracks, 1,331 exact, 28 likely, 7 need review, 28 missing. Migration to Tidal is built and dry-run on the real library, but hasn't written to a real account yet. The next step is one real playlist with `--playlist`, then the rest.
 
 ## Known limitations
 
@@ -13,8 +13,13 @@ First real run (9 Dec 2026), Stefan's library against Tidal: 1,394 unique tracks
 - Spotify always shows 100% "your music available", because it's the source. That's correct (staying keeps everything) but it means coverage always favours staying.
 - The ranking leaves out any factor without a fixed scale until at least 3 platforms have a value, so for now it scores only coverage and friends.
 
+- Migration hasn't run against a real Tidal account. The sign-in and write calls follow Tidal's API spec (version 2026.12.08) and are tested against a fake, not the real service.
+- Saved albums are matched by barcode only: 51 of 143 weren't found in the dry run. Followed artists aren't copied.
+- Review decisions live in the browser, so they have to be downloaded into `data/review-decisions.json` before migrating.
+
 ## Next steps
 
-- Research prices, audio quality and sourced notes for the other 6 platforms, once migration works.
-- Migration to Tidal (needs Tidal user sign-in, which the API supports with PKCE).
+- Run migration for one playlist, check it in Tidal, then run the rest.
+- Albums not found by barcode: search by title and artist, with a review step like tracks have.
+- Research prices, audio quality and sourced notes for the other 6 platforms.
 - Later: Apple Music (paid developer account), the AI Q&A over the sourced facts, listening-habit analysis, buy-and-own platforms.

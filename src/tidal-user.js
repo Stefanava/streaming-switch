@@ -1,0 +1,100 @@
+// Tidal user sign-in (Authorization Code with PKCE) and the write calls migration needs.
+// Writes are add-only: this module has no way to send DELETE, PATCH or PUT.
+import http from 'node:http';
+import crypto from 'node:crypto';
+import { readFile, writeFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { exec } from 'node:child_process';
+
+const API = 'https://openapi.tidal.com/v2';
+const AUTHORIZE_URL = 'https://login.tidal.com/authorize';
+const TOKEN_URL = 'https://auth.tidal.com/v1/oauth2/token';
+export const SCOPES = 'playlists.read playlists.write collection.read collection.write';
+const DEBUG = !!process.env.DEBUG;
+const log = (...a) => DEBUG && console.error('[tidal-user]', ...a);
+const b64url = (buf) => buf.toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+
+// Signs in once, then reuses or refreshes the saved token (kept in data/, which is gitignored).
+export async function signIn({ clientId, redirectUri, cacheFile = 'data/tidal-token.json' }) {
+  if (existsSync(cacheFile)) {
+    const saved = JSON.parse(await readFile(cacheFile, 'utf8'));
+    if (saved.scope === SCOPES && Date.now() < saved.expiresAt - 60000) return saved.accessToken;
+    if (saved.scope === SCOPES && saved.refreshToken) {
+      const fresh = await tokenRequest({ grant_type: 'refresh_token', refresh_token: saved.refreshToken, client_id: clientId }).catch(() => null);
+      if (fresh) return save(cacheFile, fresh, saved.refreshToken);
+    }
+  }
+  const verifier = b64url(crypto.randomBytes(48));
+  const challenge = b64url(crypto.createHash('sha256').update(verifier).digest());
+  const state = b64url(crypto.randomBytes(12));
+  const url = new URL(AUTHORIZE_URL);
+  url.search = new URLSearchParams({ client_id: clientId, response_type: 'code', redirect_uri: redirectUri, scope: SCOPES, code_challenge_method: 'S256', code_challenge: challenge, state });
+  const { port, pathname, hostname } = new URL(redirectUri);
+  const code = await new Promise((resolve, reject) => {
+    const server = http.createServer((req, res) => {
+      const u = new URL(req.url, redirectUri);
+      if (u.pathname !== pathname) return res.end();
+      res.end('Tidal connected. You can close this tab.');
+      server.close();
+      if (u.searchParams.get('state') !== state) return reject(new Error('State mismatch'));
+      u.searchParams.get('code') ? resolve(u.searchParams.get('code')) : reject(new Error(`Tidal sign-in: ${u.searchParams.get('error')} ${u.searchParams.get('error_description') ?? ''}`));
+    }).listen(port, hostname);
+    console.log(`Opening Tidal sign-in. If it doesn't open, visit:\n${url}`);
+    exec(`open "${url}"`);
+  });
+  const token = await tokenRequest({ grant_type: 'authorization_code', code, redirect_uri: redirectUri, client_id: clientId, code_verifier: verifier });
+  return save(cacheFile, token);
+}
+
+async function tokenRequest(params) {
+  const res = await fetch(TOKEN_URL, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(params) });
+  if (!res.ok) throw new Error(`Tidal token request failed: ${res.status} ${await res.text()}`);
+  return res.json();
+}
+
+async function save(cacheFile, t, oldRefresh) {
+  await writeFile(cacheFile, JSON.stringify({ accessToken: t.access_token, refreshToken: t.refresh_token ?? oldRefresh, expiresAt: Date.now() + (t.expires_in ?? 3600) * 1000, scope: SCOPES }));
+  return t.access_token;
+}
+
+// The same request always gets the same key, so a retry after a timeout can't add things twice:
+// Tidal replays the original response instead.
+export const idempotencyKey = (path, body) => crypto.createHash('sha256').update(path + JSON.stringify(body)).digest('hex').slice(0, 64);
+
+export function createTidalWriter({ token, countryCode = 'GB', fetchImpl = fetch, timeoutMs = 20000, sleep = (ms) => new Promise((r) => setTimeout(r, ms)) }) {
+  async function post(path, body) {
+    const url = `${API}${path}?countryCode=${countryCode}`;
+    const headers = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/vnd.api+json', Accept: 'application/vnd.api+json', 'Idempotency-Key': idempotencyKey(path, body) };
+    for (let attempt = 0; attempt < 5; attempt++) {
+      log('POST', path, JSON.stringify(body).slice(0, 200));
+      let res;
+      try {
+        res = await fetchImpl(url, { method: 'POST', headers, body: JSON.stringify(body), signal: AbortSignal.timeout(timeoutMs) });
+      } catch (err) {
+        log('network error', err.message);
+        await sleep(2 ** attempt * 1000);
+        continue;
+      }
+      log('->', res.status);
+      if (res.status === 429 || res.status >= 500) {
+        await sleep((+res.headers?.get?.('retry-after') || 2 ** attempt) * 1000);
+        continue;
+      }
+      if (!res.ok) throw new Error(`Tidal POST ${path}: ${res.status} ${(await res.text()).slice(0, 300)}`);
+      return res.status === 204 ? {} : res.json().catch(() => ({}));
+    }
+    throw new Error(`Tidal POST ${path}: gave up after 5 attempts`);
+  }
+  const items = (type, ids) => ({ data: ids.map((id) => ({ type, id })) });
+  return {
+    // UNLISTED, so nothing becomes public without the user choosing to.
+    async createPlaylist(name, description) {
+      const doc = await post('/playlists', { data: { type: 'playlists', attributes: { name: name.slice(0, 250), description: description.slice(0, 500), accessType: 'UNLISTED' } } });
+      if (!doc.data?.id) throw new Error('Tidal created a playlist but returned no id');
+      return doc.data.id;
+    },
+    addToPlaylist: (playlistId, ids) => post(`/playlists/${playlistId}/relationships/items`, { ...items('tracks', ids), meta: { onDuplicates: 'SKIP' } }),
+    addLikedTracks: (ids) => post('/userCollectionTracks/me/relationships/items', items('tracks', ids)),
+    addAlbums: (ids) => post('/userCollectionAlbums/me/relationships/items', items('albums', ids)),
+  };
+}

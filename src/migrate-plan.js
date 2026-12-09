@@ -1,0 +1,68 @@
+// Works out what migration would add to Tidal, from the library, the comparison results and the
+// user's review decisions. Pure, so it's unit tested and the dry run needs no sign-in.
+//
+// Rules:
+// - exact and likely matches are added; "needs review" only if the user accepted it; missing never.
+// - only playlists the user owns are copied (others can't be read, and aren't theirs to copy).
+// - liked songs are added oldest first, so Tidal's "date added" order matches Spotify's.
+// - saved albums are added when Tidal has the same barcode (UPC).
+// - followed artists aren't copied yet: names alone are too ambiguous to match safely.
+import { uniqueTracks } from './compare.js';
+
+const keyOf = (t) => uniqueTracks({ liked: [t], playlists: [] })[0].key;
+
+export function decide(result, decisions = {}) {
+  if (!result) return { add: false, reason: 'not compared' };
+  if (result.grade === 'exact' || result.grade === 'likely') return { add: true };
+  if (result.grade === 'needs_review') {
+    if (decisions[result.key] === 'accept') return { add: true };
+    return { add: false, reason: decisions[result.key] === 'reject' ? 'you said not the same' : 'needs review, not decided' };
+  }
+  return { add: false, reason: result.reason || 'not on Tidal' };
+}
+
+function tracksFor(list, byKey, decisions) {
+  const tidalIds = [], skipped = [];
+  for (const t of list) {
+    const r = byKey.get(keyOf(t));
+    const d = decide(r, decisions);
+    if (d.add && r.candidate?.tidalId) tidalIds.push(r.candidate.tidalId);
+    else skipped.push({ title: t.title, artists: t.artists, reason: d.reason || 'no Tidal id' });
+  }
+  return { tidalIds, skipped };
+}
+
+export function buildPlan(library, results, decisions = {}, albumMatches = {}) {
+  const byKey = new Map(results.results.map((r) => [r.key, r]));
+  const playlists = library.playlists
+    .filter((p) => p.owned && p.tracks.length)
+    .map((p) => ({ spotifyId: p.spotifyId, name: p.name, ...tracksFor(p.tracks, byKey, decisions) }));
+  const liked = tracksFor([...library.liked].reverse(), byKey, decisions);
+  const albums = { tidalIds: [], skipped: [] };
+  for (const a of library.albums ?? []) {
+    const id = albumMatches[a.spotifyId];
+    if (id) albums.tidalIds.push(id);
+    else albums.skipped.push({ title: a.title, artists: a.artists, reason: a.upc ? 'no Tidal album with the same barcode' : 'no barcode from Spotify' });
+  }
+  const notCopied = {
+    playlists: library.playlists.filter((p) => !p.owned).map((p) => p.name),
+    artists: (library.artists ?? []).length,
+  };
+  const counts = {
+    playlists: playlists.length,
+    playlistTracks: playlists.reduce((n, p) => n + p.tidalIds.length, 0),
+    playlistTracksSkipped: playlists.reduce((n, p) => n + p.skipped.length, 0),
+    liked: liked.tidalIds.length,
+    likedSkipped: liked.skipped.length,
+    albums: albums.tidalIds.length,
+    albumsSkipped: albums.skipped.length,
+  };
+  return { createdAt: new Date().toISOString(), counts, playlists, liked, albums, notCopied };
+}
+
+// Splits ids into the batches Tidal accepts (at most 50 per request).
+export function batches(ids, size = 50) {
+  const out = [];
+  for (let i = 0; i < ids.length; i += size) out.push(ids.slice(i, i + size));
+  return out;
+}
