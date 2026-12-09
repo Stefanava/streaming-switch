@@ -88,6 +88,14 @@ test('different requests get different idempotency keys', () => {
   assert.notEqual(idempotencyKey('/a', { data: [1] }), idempotencyKey('/a', { data: [2] }));
 });
 
+test('the same request in a later run gets a new key, so it is really sent again (for example after an undo)', async () => {
+  const keys = [];
+  const fetchImpl = async (url, opts) => { keys.push(opts.headers['Idempotency-Key']); return { ok: true, status: 201, json: async () => ({ data: { id: 'pl' } }) }; };
+  await createTidalWriter({ token: 'x', fetchImpl }).createPlaylist('Mine', 'd');
+  await createTidalWriter({ token: 'x', fetchImpl }).createPlaylist('Mine', 'd');
+  assert.notEqual(keys[0], keys[1]);
+});
+
 test('a liked song matching the same Tidal track as another is added once', () => {
   const lib = { ...library, liked: [t('X1', 'Song'), t('X2', 'Song (2011 mix)')] };
   const res = { results: [...results.results, r('X1', 'exact', 'same'), r('X2', 'likely', 'same')] };

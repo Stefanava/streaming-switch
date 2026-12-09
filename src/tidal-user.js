@@ -86,14 +86,16 @@ async function save(cacheFile, t, oldRefresh) {
   return t.access_token;
 }
 
-// The same request always gets the same key, so a retry after a timeout can't add things twice:
-// Tidal replays the original response instead.
-export const idempotencyKey = (path, body) => crypto.createHash('sha256').update(path + JSON.stringify(body)).digest('hex').slice(0, 64);
+// Within one run, the same request always gets the same key, so a retry after a timeout can't add things twice:
+// Tidal replays the original response instead. Each run has its own id in the key, because Tidal keeps keys for
+// an hour: without it, switching a playlist again soon after an undo got the old reply back (the deleted
+// playlist's id) and nothing was created.
+export const idempotencyKey = (path, body, runId = '') => crypto.createHash('sha256').update(runId + path + JSON.stringify(body)).digest('hex').slice(0, 64);
 
-export function createTidalWriter({ token, countryCode = 'GB', fetchImpl = fetch, timeoutMs = 20000, sleep = (ms) => new Promise((r) => setTimeout(r, ms)) }) {
+export function createTidalWriter({ token, countryCode = 'GB', runId = crypto.randomUUID(), fetchImpl = fetch, timeoutMs = 20000, sleep = (ms) => new Promise((r) => setTimeout(r, ms)) }) {
   async function post(path, body) {
     const url = `${API}${path}?countryCode=${countryCode}`;
-    const headers = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/vnd.api+json', Accept: 'application/vnd.api+json', 'Idempotency-Key': idempotencyKey(path, body) };
+    const headers = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/vnd.api+json', Accept: 'application/vnd.api+json', 'Idempotency-Key': idempotencyKey(path, body, runId) };
     for (let attempt = 0; attempt < 5; attempt++) {
       log('POST', path, JSON.stringify(body).slice(0, 200));
       let res;

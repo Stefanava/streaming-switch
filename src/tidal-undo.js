@@ -1,13 +1,14 @@
 // Removes from Tidal only what a receipt says Streaming Switch added. Kept apart from tidal-user.js, which can
 // only add, so the Switch path has no way to remove anything.
+import crypto from 'node:crypto';
 import { idempotencyKey } from './tidal-user.js';
 import { batches } from './migrate-plan.js';
 
 const API = 'https://openapi.tidal.com/v2';
 
-export function createTidalRemover({ token, fetchImpl = fetch, timeoutMs = 20000, sleep = (ms) => new Promise((r) => setTimeout(r, ms)) }) {
+export function createTidalRemover({ token, runId = crypto.randomUUID(), fetchImpl = fetch, timeoutMs = 20000, sleep = (ms) => new Promise((r) => setTimeout(r, ms)) }) {
   async function del(path, body) {
-    const headers = { Authorization: `Bearer ${token}`, Accept: 'application/vnd.api+json', 'Idempotency-Key': idempotencyKey(`DELETE ${path}`, body ?? null) };
+    const headers = { Authorization: `Bearer ${token}`, Accept: 'application/vnd.api+json', 'Idempotency-Key': idempotencyKey(`DELETE ${path}`, body ?? null, runId) };
     if (body) headers['Content-Type'] = 'application/vnd.api+json';
     for (let attempt = 0; attempt < 5; attempt++) {
       let res;
