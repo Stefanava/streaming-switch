@@ -7,7 +7,10 @@ const el = (tag, attrs = {}, ...kids) => {
   for (const k of kids.flat()) n.append(k instanceof Node ? k : document.createTextNode(k ?? ''));
   return n;
 };
-const targetName = () => factors.platforms.find((p) => p.id === results.target)?.name ?? 'the new platform';
+// Names come from the data, so nothing here is tied to Spotify or Tidal. The target defaults to Tidal, the only one so far.
+const targetId = () => results.target ?? 'tidal';
+const targetName = () => factors.platforms.find((p) => p.id === targetId())?.name ?? 'the new platform';
+const sourceName = () => factors.platforms.find((p) => p.isSource)?.name ?? 'your current platform';
 const GRADES = { exact: 'Exact match', likely: 'Likely match', needs_review: 'Needs review', missing: 'Missing' };
 const pct = (n, d) => (d ? Math.round((n / d) * 100) : 0);
 const store = {
@@ -47,7 +50,7 @@ function renderCoverage() {
   $('#by-playlist tbody').replaceChildren(...[...lists].sort((a, b) => b[1].total - a[1].total).map(([name, s]) =>
     el('tr', {}, el('td', {}, name), el('td', {}, String(s.total)), el('td', {}, `${pct(s.found, s.total)}%`), el('td', {}, String(s.review)), el('td', {}, String(s.missing)))));
   const unreadable = (results.library?.playlists ?? []).filter((p) => !p.owned).length;
-  $('#unreadable').textContent = unreadable ? `${unreadable} followed playlists couldn't be read, because Spotify only lets personal apps read playlists you own or collaborate on.` : '';
+  $('#unreadable').textContent = unreadable ? `${unreadable} followed playlists couldn't be read, because ${sourceName()} only lets personal apps read playlists you own or collaborate on.` : '';
   const albumsLeft = Object.entries(albumSearch).filter(([id, a]) => a.grade === 'needs_review' && !decisions[`album:${id}`]).length;
   $('#review-count').textContent = results.results.filter((r) => r.grade === 'needs_review' && !decisions[r.key]).length + albumsLeft || '';
   renderPlatforms();
@@ -66,7 +69,7 @@ function renderReview() {
       callButtons(r.key));
   }));
 }
-// Albums Tidal only has in another edition, from the migration's album search (if it has run).
+// Albums the target platform only has in another edition, from the migration's album search (if it has run).
 const albumSearch = await fetch('albums.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
 function renderAlbumReview() {
   const items = Object.entries(albumSearch).filter(([, a]) => a.grade === 'needs_review');
@@ -94,7 +97,7 @@ const friends = store.get('friends', {});
 const excluded = store.get('excluded', {});
 
 function valueFor(p, f) {
-  if (f.fromResults) return p.isSource ? 100 : p.id === results.target ? pct(kept(), results.total) : null;
+  if (f.fromResults) return p.isSource ? 100 : p.id === targetId() ? pct(kept(), results.total) : null;
   if (f.fromUser) return friends[p.id] ? 1 : 0;
   return p.values?.[f.id]?.value ?? p.values?.[f.id] ?? null;
 }
@@ -123,7 +126,7 @@ function renderPlatforms() {
   const table = el('table', {},
     el('thead', {}, el('tr', {}, el('th', {}, 'Platform'), ranking ? el('th', {}, 'Your score') : '', ...factors.factors.filter((f) => !f.fromUser).map((f) => el('th', {}, f.label)), el('th', {}, 'Friends on it'), el('th', {}, 'Notes (sourced)'), ranking ? el('th', {}, 'Rule out') : '')),
     el('tbody', {}, ...rows.map((p) => el('tr', {},
-      el('td', { class: 'name' }, el('strong', {}, p.name), p.id === results.target ? el('div', {}, el('a', { href: '#music', class: 'check-link' }, 'Check my music'))
+      el('td', { class: 'name' }, el('strong', {}, p.name), p.id === targetId() ? el('div', {}, el('a', { href: '#music', class: 'check-link' }, 'Check my music'))
         : el('div', { class: 'note' }, p.isSource ? 'Your current library' : p.apiNote ? `Music check not available yet. ${p.apiNote}` : 'Music check not available yet')),
       ranking ? el('td', { class: 'score' }, sc[p.id].score === null ? el('span', { class: 'unknown' }, 'not enough data') : String(sc[p.id].score)) : '',
       ...factors.factors.filter((f) => !f.fromUser).map((f) => el('td', {}, fmt(p, f))),
@@ -139,6 +142,7 @@ function renderPlatforms() {
 
 renderWeights(); renderReview(); renderAlbumReview(); renderMissing(); renderCoverage();
 for (const n of document.querySelectorAll('.target-name')) n.textContent = targetName();
+for (const n of document.querySelectorAll('.source-name')) n.textContent = sourceName();
 
 // Q&A over the facts. The server answers from factors.json only and returns the cited sources.
 $('#ask-form').addEventListener('submit', async (e) => {
@@ -194,9 +198,9 @@ const chosen = { playlists: new Set(), liked: true, albums: true };
 const everything = () => plan && chosen.liked && chosen.albums && chosen.playlists.size === plan.playlists.length;
 function selectionCounts() {
   const pls = plan.playlists.filter((p) => chosen.playlists.has(p.spotifyId));
-  return { playlists: pls.length, playlistTracks: pls.reduce((n, p) => n + p.tidalIds.length, 0), playlistSkipped: pls.reduce((n, p) => n + p.skipped.length, 0),
-    liked: chosen.liked ? plan.liked.tidalIds.length : 0, likedSkipped: chosen.liked ? plan.liked.skipped.length : 0,
-    albums: chosen.albums ? plan.albums.tidalIds.length : 0, albumsSkipped: chosen.albums ? plan.albums.skipped.length : 0 };
+  return { playlists: pls.length, playlistTracks: pls.reduce((n, p) => n + p.targetIds.length, 0), playlistSkipped: pls.reduce((n, p) => n + p.skipped.length, 0),
+    liked: chosen.liked ? plan.liked.targetIds.length : 0, likedSkipped: chosen.liked ? plan.liked.skipped.length : 0,
+    albums: chosen.albums ? plan.albums.targetIds.length : 0, albumsSkipped: chosen.albums ? plan.albums.skipped.length : 0 };
 }
 const box = (label, checked, onchange, extra = {}) => el('label', { class: 'check' }, el('input', { type: 'checkbox', ...(checked ? { checked: '' } : {}), onchange, ...extra }), label);
 function renderPlan() {
@@ -209,11 +213,11 @@ function renderPlan() {
   $('#plan').replaceChildren(
     box('Copy everything', everything(), (e) => { const on = e.target.checked; chosen.liked = chosen.albums = on; chosen.playlists = new Set(on ? plan.playlists.map((p) => p.spotifyId) : []); renderPlan(); }, { id: 'copy-all' }),
     el('fieldset', { class: 'choose' }, el('legend', {}, 'Or choose'),
-      box(`Liked songs (${plan.liked.tidalIds.length})`, chosen.liked, (e) => { chosen.liked = e.target.checked; renderPlan(); }),
-      box(`Saved albums (${plan.albums.tidalIds.length})`, chosen.albums, (e) => { chosen.albums = e.target.checked; renderPlan(); }),
+      box(`Liked songs (${plan.liked.targetIds.length})`, chosen.liked, (e) => { chosen.liked = e.target.checked; renderPlan(); }),
+      box(`Saved albums (${plan.albums.targetIds.length})`, chosen.albums, (e) => { chosen.albums = e.target.checked; renderPlan(); }),
       el('details', {}, el('summary', {}, `Playlists: ${chosen.playlists.size} of ${plan.playlists.length} chosen`),
         el('p', { class: 'note' }, 'Trying it out? Untick everything, then pick one small playlist.'),
-        el('div', { class: 'pl-list' }, ...plan.playlists.map((p) => box(`${p.name} (${p.tidalIds.length})`, chosen.playlists.has(p.spotifyId), (e) => { e.target.checked ? chosen.playlists.add(p.spotifyId) : chosen.playlists.delete(p.spotifyId); renderPlan(); }))))),
+        el('div', { class: 'pl-list' }, ...plan.playlists.map((p) => box(`${p.name} (${p.targetIds.length})`, chosen.playlists.has(p.spotifyId), (e) => { e.target.checked ? chosen.playlists.add(p.spotifyId) : chosen.playlists.delete(p.spotifyId); renderPlan(); }))))),
     el('div', { class: 'scroll' }, el('table', {},
       el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, 'Part'), el('th', { scope: 'col' }, 'Would add'), el('th', { scope: 'col' }, 'Left out'))),
       el('tbody', {},

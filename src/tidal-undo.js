@@ -36,9 +36,9 @@ export function createTidalRemover({ token, fetchImpl = fetch, timeoutMs = 20000
 export async function undoReceipt(receipt, remover, save, { log = console.log } = {}) {
   const u = (receipt.undo ??= { playlistsDone: [], liked: 0, albums: 0 });
   for (const p of receipt.playlists) {
-    if (u.playlistsDone.includes(p.tidalId)) continue;
-    await remover.deletePlaylist(p.tidalId);
-    u.playlistsDone.push(p.tidalId);
+    if (u.playlistsDone.includes(p.targetId)) continue;
+    await remover.deletePlaylist(p.targetId);
+    u.playlistsDone.push(p.targetId);
     await save();
     log(`Deleted playlist "${p.name}"`);
   }

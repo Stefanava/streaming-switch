@@ -5,6 +5,10 @@ import { dirname } from 'node:path';
 import { extname, join, normalize } from 'node:path';
 import { spawn } from 'node:child_process';
 import { readReceipts, undoSummary } from './receipts.js';
+import { targetFor, DEFAULT_TARGET } from './targets.js';
+
+// The platform being switched to: whatever the last comparison checked, Tidal until there are others.
+const currentTarget = async () => { try { return JSON.parse(await readFile('data/results.json', 'utf8')).target ?? DEFAULT_TARGET; } catch { return DEFAULT_TARGET; } };
 
 const PORT = +process.env.PORT || 3000;
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' };
@@ -43,7 +47,7 @@ const json = (res, status, obj) => res.writeHead(status, { 'Content-Type': 'appl
 // Switch runs the migration script, one job at a time: a dry run for the preview, or --apply once the person has
 // agreed in the page. Both are add-only. The end-to-end check sets SWITCH_DISABLED so it can never touch an account.
 let jobState = { state: 'idle' };
-function startJob(args, script = 'src/migrate.js') {
+function startJob(args, script) {
   if (jobState.state === 'running') return false;
   jobState = { state: 'running', step: 'Starting...' };
   const child = spawn(process.execPath, [script, ...args], { stdio: ['ignore', 'pipe', 'pipe'] });
@@ -64,15 +68,20 @@ async function handleJob(req, res, kind) {
   let b = {};
   try { b = JSON.parse(body || '{}'); } catch { return json(res, 400, { error: 'Not JSON' }); }
   if (kind !== 'plan' && b.agree !== true) return json(res, 400, { error: 'Tick the box to agree first.' });
+  const target = targetFor(await currentTarget());
+  if (!target?.migrate) return json(res, 501, { error: 'Switching to this platform is not available yet.' });
   if (kind === 'switch') {
     if (!validSelection(b.selection)) return json(res, 400, { error: 'Choose what to copy first.' });
     await mkdir('data', { recursive: true });
     await writeFile('data/switch-selection.json', JSON.stringify(b.selection));
-    startJob(['--apply', '--selection', 'data/switch-selection.json']);
+    startJob(['--apply', '--selection', 'data/switch-selection.json'], target.migrate);
   } else if (kind === 'undo') {
-    if (typeof b.id !== 'string' || !(await readReceipts()).some((r) => r.id === b.id)) return json(res, 400, { error: 'No such switch.' });
-    startJob(['--receipt', b.id, '--apply'], 'src/undo.js');
-  } else startJob([]);
+    const receipt = typeof b.id === 'string' && (await readReceipts()).find((r) => r.id === b.id);
+    if (!receipt) return json(res, 400, { error: 'No such switch.' });
+    const undoer = targetFor(receipt.target)?.undo; // undo with the platform the switch went to
+    if (!undoer) return json(res, 501, { error: 'Undo for this platform is not available yet.' });
+    startJob(['--receipt', b.id, '--apply'], undoer);
+  } else startJob([], target.migrate);
   return json(res, 202, { started: true });
 }
 
@@ -107,7 +116,7 @@ http.createServer(async (req, res) => {
   }
   let path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
   if (path === '/') path = '/index.html';
-  let file = path === '/results.json' ? 'data/results.json' : path === '/albums.json' ? 'data/tidal-album-search.json' : path === '/plan.json' ? 'data/migration-plan.json' : join('dashboard', normalize(path).replace(/^(\.\.[/\\])+/, ''));
+  let file = path === '/results.json' ? 'data/results.json' : path === '/albums.json' ? targetFor(await currentTarget())?.albumSearch ?? '-' : path === '/plan.json' ? 'data/migration-plan.json' : join('dashboard', normalize(path).replace(/^(\.\.[/\\])+/, ''));
   if (path === '/results.json') {
     try { await access(file); } catch { file = 'dashboard/sample-results.json'; }
   }

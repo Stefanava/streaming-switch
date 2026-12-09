@@ -23,7 +23,7 @@ test('only exact, likely and accepted matches are added', () => {
   assert.equal(decide(results.results[4], { R: 'reject' }).reason, 'you said not the same');
   assert.equal(decide(results.results[5]).add, false);
   const plan = buildPlan(library, results, { R: 'accept' }, { a1: 'tA1' });
-  assert.deepEqual(plan.playlists[0].tidalIds, ['tE', 'tL', 'tR']);
+  assert.deepEqual(plan.playlists[0].targetIds, ['tE', 'tL', 'tR']);
   assert.equal(plan.playlists[0].skipped[0].title, 'M');
 });
 
@@ -31,8 +31,8 @@ test('copies owned playlists only, liked songs oldest first, and albums found by
   const plan = buildPlan(library, results, {}, { a1: 'tA1' });
   assert.deepEqual(plan.playlists.map((p) => p.name), ['Mine']);
   assert.deepEqual(plan.notCopied.playlists, ['Followed']);
-  assert.deepEqual(plan.liked.tidalIds, ['tO', 'tN']);
-  assert.deepEqual(plan.albums.tidalIds, ['tA1']);
+  assert.deepEqual(plan.liked.targetIds, ['tO', 'tN']);
+  assert.deepEqual(plan.albums.targetIds, ['tA1']);
   assert.equal(plan.albums.skipped[0].title, 'Lost');
 });
 
@@ -53,7 +53,7 @@ function fakeWriter({ failOnCall = Infinity } = {}) {
 }
 
 test('an interrupted run resumes without creating the playlist again or repeating batches', async () => {
-  const big = { ...buildPlan(library, results, {}, {}), playlists: [{ spotifyId: 'p1', name: 'Mine', tidalIds: Array.from({ length: 120 }, (_, i) => `t${i}`), skipped: [] }] };
+  const big = { ...buildPlan(library, results, {}, {}), playlists: [{ spotifyId: 'p1', name: 'Mine', targetIds: Array.from({ length: 120 }, (_, i) => `t${i}`), skipped: [] }] };
   const progress = {};
   const save = async () => {};
   const first = fakeWriter({ failOnCall: 3 });
@@ -92,7 +92,7 @@ test('a liked song matching the same Tidal track as another is added once', () =
   const lib = { ...library, liked: [t('X1', 'Song'), t('X2', 'Song (2011 mix)')] };
   const res = { results: [...results.results, r('X1', 'exact', 'same'), r('X2', 'likely', 'same')] };
   const plan = buildPlan(lib, res, {}, {});
-  assert.deepEqual(plan.liked.tidalIds, ['same']);
+  assert.deepEqual(plan.liked.targetIds, ['same']);
   assert.equal(plan.liked.skipped[0].reason, 'same Tidal track as another liked song');
 });
 
@@ -114,6 +114,6 @@ test('when Tidal refuses a batch because some items are already there, the rest 
 test('albums found by search: same edition added, a different edition only if accepted', () => {
   const lib = { ...library, albums: [{ spotifyId: 's1', title: 'SOUR', artists: ['A'] }, { spotifyId: 's2', title: 'GUTS (spilled)', artists: ['A'] }] };
   const search = { s1: { grade: 'likely', candidate: { tidalId: 'tS' } }, s2: { grade: 'needs_review', candidate: { tidalId: 'tG' } } };
-  assert.deepEqual(buildPlan(lib, results, {}, {}, search).albums.tidalIds, ['tS']);
-  assert.deepEqual(buildPlan(lib, results, { 'album:s2': 'accept' }, {}, search).albums.tidalIds, ['tS', 'tG']);
+  assert.deepEqual(buildPlan(lib, results, {}, {}, search).albums.targetIds, ['tS']);
+  assert.deepEqual(buildPlan(lib, results, { 'album:s2': 'accept' }, {}, search).albums.targetIds, ['tS', 'tG']);
 });

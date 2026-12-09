@@ -8,16 +8,16 @@ import { createTidalRemover, undoReceipt } from '../../src/tidal-undo.js';
 import { legacyReceipt, undoSummary } from '../../src/receipts.js';
 
 const plan = {
-  playlists: [{ spotifyId: 'p1', name: 'Mine', tidalIds: ['t1', 't2'], skipped: [] }, { spotifyId: 'p2', name: 'Other', tidalIds: ['t3'], skipped: [{ title: 'x' }] }],
-  liked: { tidalIds: ['l1', 'l2', 'l3'], skipped: [] },
-  albums: { tidalIds: ['a1'], skipped: [] },
+  playlists: [{ spotifyId: 'p1', name: 'Mine', targetIds: ['t1', 't2'], skipped: [] }, { spotifyId: 'p2', name: 'Other', targetIds: ['t3'], skipped: [{ title: 'x' }] }],
+  liked: { targetIds: ['l1', 'l2', 'l3'], skipped: [] },
+  albums: { targetIds: ['a1'], skipped: [] },
   notCopied: { playlists: [], artists: 0 },
 };
 
 test('choosing what to copy keeps only those parts, and recounts', () => {
   const one = selectPlan(plan, { playlists: ['p2'], liked: false, albums: false });
   assert.deepEqual(one.playlists.map((p) => p.name), ['Other']);
-  assert.deepEqual(one.liked.tidalIds, []);
+  assert.deepEqual(one.liked.targetIds, []);
   assert.deepEqual(one.counts, { playlists: 1, playlistTracks: 1, playlistTracksSkipped: 1, liked: 0, likedSkipped: 0, albums: 0, albumsSkipped: 0 });
   assert.equal(selectPlan(plan, { playlists: 'all', liked: true, albums: true }).playlists.length, 2);
 });
@@ -34,13 +34,13 @@ test('the receipt holds new playlists, and only liked songs and albums that were
   const writer = createTidalWriter({ token: 'x', fetchImpl, sleep: async () => {} });
   const receipt = { playlists: [], liked: [], albums: [] };
   await applyPlan(selectPlan(plan, { playlists: ['p1'], liked: true, albums: true }), writer, {}, async () => {}, { log: () => {}, receipt });
-  assert.deepEqual(receipt.playlists.map((p) => [p.name, p.tidalId, p.tracks]), [['Mine', 'new-pl', 2]]);
+  assert.deepEqual(receipt.playlists.map((p) => [p.name, p.targetId, p.tracks]), [['Mine', 'new-pl', 2]]);
   assert.deepEqual(receipt.liked, ['l1', 'l3']);
   assert.deepEqual(receipt.albums, ['a1']);
 });
 
 test('undo removes only what the receipt lists, and an interrupted undo resumes', async () => {
-  const receipt = { id: 'r1', playlists: [{ name: 'Mine', tidalId: 'pl1' }], liked: Array.from({ length: 60 }, (_, i) => `l${i}`), albums: ['a1'] };
+  const receipt = { id: 'r1', playlists: [{ name: 'Mine', targetId: 'pl1' }], liked: Array.from({ length: 60 }, (_, i) => `l${i}`), albums: ['a1'] };
   const calls = [];
   let fail = 2;
   const remover = {
@@ -68,7 +68,7 @@ test('the remover sends DELETE with the items Tidal expects, and treats a playli
 
 test('switches from before receipts can undo only the playlists they created', () => {
   const r = legacyReceipt({ playlists: { p1: { tidalId: 'pl1', batchesDone: 1 }, p2: { batchesDone: 0 } } }, { playlists: [{ spotifyId: 'p1', name: 'Mine' }] });
-  assert.deepEqual(r.playlists.map((p) => [p.name, p.tidalId]), [['Mine', 'pl1']]);
+  assert.deepEqual(r.playlists.map((p) => [p.name, p.targetId]), [['Mine', 'pl1']]);
   assert.deepEqual([r.liked, r.albums, r.legacy], [[], [], true]);
   assert.equal(legacyReceipt({}, null), null);
 });

@@ -54,7 +54,7 @@
   <div class="stage" data-stage="music" hidden>
     <section class="split">
       <div id="coverage" class="card hero">
-        <p class="kicker">Step 2 of 3 · Spotify → <strong class="target-name">Tidal</strong> · Read-only: nothing is copied yet</p>
+        <p class="kicker">Step 2 of 3 · <span class="source-name">Spotify</span> → <strong class="target-name">Tidal</strong> · Read-only: nothing is copied yet</p>
         <h1 id="kept-line">Your music</h1>
         <div id="bar" class="bar" role="img"></div>
         <div id="summary" class="counts"></div>
@@ -71,13 +71,13 @@
       <ul id="review-list" class="list"></ul>
       <div id="album-review" hidden>
         <h3>Albums</h3>
-        <p class="note">Tidal has this album, but as a different edition.</p>
+        <p class="note"><span class="target-name">Tidal</span> has this album, but as a different edition.</p>
         <ul id="album-review-list" class="list"></ul>
       </div>
     </section>
     <section id="missing" class="card">
       <h2>Not on <span class="target-name">Tidal</span></h2>
-      <p class="note">These stay on Spotify only.</p>
+      <p class="note">These stay on <span class="source-name">Spotify</span> only.</p>
       <ul id="missing-list" class="list cols"></ul>
     </section>
     <details class="card">
@@ -90,20 +90,20 @@
   <!-- Step 3: a preview first. Anything is added only after the person agrees -->
   <div class="stage" data-stage="switch" hidden>
     <section class="intro">
-      <p class="kicker">Step 3 of 3 · Spotify → <span class="target-name">Tidal</span></p>
+      <p class="kicker">Step 3 of 3 · <span class="source-name">Spotify</span> → <span class="target-name">Tidal</span></p>
       <h1 id="switch-heading">Here's what switching would do</h1>
     </section>
     <section class="split" id="switch-preview">
       <div class="card wide">
         <h2>What to add to <span class="target-name">Tidal</span></h2>
         <div id="plan" aria-live="polite"></div>
-        <p class="note">Uses your calls from step 2. Nothing is deleted or changed on Spotify or Tidal: this only adds. New playlists are unlisted.</p>
+        <p class="note">Uses your calls from step 2. Nothing is deleted or changed on <span class="source-name">Spotify</span> or <span class="target-name">Tidal</span>: this only adds. New playlists are unlisted.</p>
       </div>
       <aside class="card next">
         <h2>Before you switch</h2>
-        <p class="note">You'll be asked to sign in to Tidal in a new tab. It's only asked for at this step.</p>
-        <label class="check"><input type="checkbox" id="agree"> I understand this adds to my Tidal library</label>
-        <button type="button" id="switch-go" class="primary big" disabled>Switch: add to Tidal</button>
+        <p class="note">You'll be asked to sign in to <span class="target-name">Tidal</span> in a new tab. It's only asked for at this step.</p>
+        <label class="check"><input type="checkbox" id="agree"> I understand this adds to my <span class="target-name">Tidal</span> library</label>
+        <button type="button" id="switch-go" class="primary big" disabled>Switch: add to <span class="target-name">Tidal</span></button>
         <p id="switch-status" class="note" aria-live="polite"></p>
         <a href="#music">Back to change my calls</a>
       </aside>

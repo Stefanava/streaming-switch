@@ -25,15 +25,15 @@ export function decide(result, decisions = {}) {
 // unique: different Spotify tracks can match the same Tidal track. Tidal refuses (409) to add one twice
 // to a collection, so liked songs keep only the first. Playlists keep repeats, as Spotify did.
 function tracksFor(list, byKey, decisions, { unique = false } = {}) {
-  const tidalIds = [], skipped = [], seen = new Set();
+  const targetIds = [], skipped = [], seen = new Set();
   for (const t of list) {
     const r = byKey.get(keyOf(t));
     const d = decide(r, decisions);
     if (d.add && r.candidate?.tidalId && unique && seen.has(r.candidate.tidalId)) skipped.push({ title: t.title, artists: t.artists, reason: 'same Tidal track as another liked song' });
-    else if (d.add && r.candidate?.tidalId) { tidalIds.push(r.candidate.tidalId); seen.add(r.candidate.tidalId); }
+    else if (d.add && r.candidate?.tidalId) { targetIds.push(r.candidate.tidalId); seen.add(r.candidate.tidalId); }
     else skipped.push({ title: t.title, artists: t.artists, reason: d.reason || 'no Tidal id' });
   }
-  return { tidalIds, skipped };
+  return { targetIds, skipped };
 }
 
 export function buildPlan(library, results, decisions = {}, albumMatches = {}, albumSearch = {}) {
@@ -42,13 +42,13 @@ export function buildPlan(library, results, decisions = {}, albumMatches = {}, a
     .filter((p) => p.owned && p.tracks.length)
     .map((p) => ({ spotifyId: p.spotifyId, name: p.name, ...tracksFor(p.tracks, byKey, decisions) }));
   const liked = tracksFor([...library.liked].reverse(), byKey, decisions, { unique: true });
-  const albums = { tidalIds: [], skipped: [] };
+  const albums = { targetIds: [], skipped: [] };
   for (const a of library.albums ?? []) {
     const found = albumSearch[a.spotifyId];
     const accepted = found?.grade === 'likely' || (found?.grade === 'needs_review' && decisions[`album:${a.spotifyId}`] === 'accept');
     const id = albumMatches[a.spotifyId] || (accepted ? found.candidate.tidalId : null);
-    if (id && albums.tidalIds.includes(id)) albums.skipped.push({ title: a.title, artists: a.artists, reason: 'same Tidal album as another saved album' });
-    else if (id) albums.tidalIds.push(id);
+    if (id && albums.targetIds.includes(id)) albums.skipped.push({ title: a.title, artists: a.artists, reason: 'same Tidal album as another saved album' });
+    else if (id) albums.targetIds.push(id);
     else albums.skipped.push({ title: a.title, artists: a.artists, reason: found?.grade === 'needs_review' ? (decisions[`album:${a.spotifyId}`] === 'reject' ? 'you said not the same' : 'needs review, not decided') : found ? found.reason : 'no Tidal album with the same barcode' });
   }
   const notCopied = {
@@ -60,17 +60,17 @@ export function buildPlan(library, results, decisions = {}, albumMatches = {}, a
 
 const countsOf = (playlists, liked, albums) => ({
     playlists: playlists.length,
-    playlistTracks: playlists.reduce((n, p) => n + p.tidalIds.length, 0),
+    playlistTracks: playlists.reduce((n, p) => n + p.targetIds.length, 0),
     playlistTracksSkipped: playlists.reduce((n, p) => n + p.skipped.length, 0),
-    liked: liked.tidalIds.length,
+    liked: liked.targetIds.length,
     likedSkipped: liked.skipped.length,
-    albums: albums.tidalIds.length,
+    albums: albums.targetIds.length,
     albumsSkipped: albums.skipped.length,
 });
 
 // Keeps only what the person chose to copy: { playlists: 'all' | [spotifyId], liked: bool, albums: bool }.
 export function selectPlan(plan, selection) {
-  const none = { tidalIds: [], skipped: [] };
+  const none = { targetIds: [], skipped: [] };
   const playlists = selection.playlists === 'all' ? plan.playlists : plan.playlists.filter((p) => (selection.playlists ?? []).includes(p.spotifyId));
   const liked = selection.liked ? plan.liked : none;
   const albums = selection.albums ? plan.albums : none;

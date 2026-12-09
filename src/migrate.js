@@ -107,7 +107,7 @@ progress.hashes = { liked: hashes.liked, albums: hashes.albums };
 const token = await signIn({ clientId: need('TIDAL_CLIENT_ID'), redirectUri: process.env.TIDAL_REDIRECT_URI || 'http://127.0.0.1:8889/callback' });
 const writer = createTidalWriter({ token, countryCode });
 const receipts = await readReceipts();
-const receipt = { id: new Date().toISOString(), playlists: [], liked: [], albums: [] };
+const receipt = { id: new Date().toISOString(), target: 'tidal', playlists: [], liked: [], albums: [] };
 receipts.push(receipt);
 const save = async (p) => { await writeFile(PROGRESS, JSON.stringify(p, null, 2)); await writeReceipts(receipts); };
 await save(progress);

@@ -1,6 +1,7 @@
-// Receipts: what each Switch run added to Tidal, so it can be undone without touching anything you had before.
-// data/switch-receipts.json is a list of { id, playlists: [{ name, tidalId, tracks }], liked: [ids], albums: [ids],
-// finishedAt?, undo?: { playlistsDone: [tidalId], liked: n, albums: n, finishedAt? } }.
+// Receipts: what each Switch run added to the platform you switched to, so it can be undone without touching
+// anything you had before. data/switch-receipts.json is a list of { id, target, playlists: [{ name, targetId, tracks }],
+// liked: [ids], albums: [ids], finishedAt?, undo?: { playlistsDone: [targetId], liked: n, albums: n, finishedAt? } }.
+// Ids are the target platform's own; target says which platform (only 'tidal' so far).
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 
@@ -11,9 +12,9 @@ export const RECEIPTS = process.env.RECEIPTS_FILE || 'data/switch-receipts.json'
 export function legacyReceipt(progress, plan) {
   const names = new Map((plan?.playlists ?? []).map((p) => [p.spotifyId, p.name]));
   const playlists = Object.entries(progress?.playlists ?? {}).filter(([, s]) => s.tidalId)
-    .map(([id, s]) => ({ spotifyId: id, name: names.get(id) ?? 'Copied playlist', tidalId: s.tidalId, tracks: null }));
+    .map(([id, s]) => ({ spotifyId: id, name: names.get(id) ?? 'Copied playlist', targetId: s.tidalId, tracks: null }));
   if (!playlists.length) return null;
-  return { id: 'before-receipts', legacy: true, playlists, liked: [], albums: [], finishedAt: null };
+  return { id: 'before-receipts', target: 'tidal', legacy: true, playlists, liked: [], albums: [], finishedAt: null };
 }
 
 export async function readReceipts(file = RECEIPTS) {
@@ -30,6 +31,6 @@ export async function writeReceipts(receipts, file = RECEIPTS) {
 
 // What undoing a receipt would remove, for the preview.
 export const undoSummary = (r) => ({
-  id: r.id, legacy: !!r.legacy, finishedAt: r.finishedAt ?? null, undone: !!r.undo?.finishedAt,
+  id: r.id, target: r.target ?? 'tidal', legacy: !!r.legacy, finishedAt: r.finishedAt ?? null, undone: !!r.undo?.finishedAt,
   playlists: r.playlists.map((p) => ({ name: p.name, tracks: p.tracks })), liked: r.liked.length, albums: r.albums.length,
 });
