@@ -342,7 +342,9 @@ async function loadReceipts() {
           const s = await waitForJob(status);
           idle();
           status.textContent = s.state === 'done' ? 'Undone.' : s.error ?? 'Undo stopped. Running it again carries on where it stopped.';
-          if (s.state === 'done') loadReceipts(); else go.disabled = false;
+          // After an undo, what was removed counts as not moved again, so the preview offers it again.
+          if (s.state === 'done') { $('#switch-done').hidden = true; $('#switch-preview').hidden = false; $('#switch-heading').textContent = "Here's what switching would do"; chosen.init = false; loadPreview(); }
+          else go.disabled = false;
         });
         return el('div', { class: 'undo-confirm' }, el('label', { class: 'check' }, agree, `I understand this removes these from ${targetName()}`), go, status);
       })());

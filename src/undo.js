@@ -6,7 +6,9 @@
 import { loadEnv, need } from './env.js';
 import { readReceipts, writeReceipts, undoSummary } from './receipts.js';
 import { signIn } from './tidal-user.js';
-import { createTidalRemover, undoReceipt } from './tidal-undo.js';
+import { readFile, writeFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { createTidalRemover, undoReceipt, forgetUndone } from './tidal-undo.js';
 
 loadEnv();
 const arg = (name) => { const i = process.argv.indexOf(name); return i > -1 ? process.argv[i + 1] : null; };
@@ -24,5 +26,13 @@ const s = undoSummary(receipt);
 console.log(`Undoing ${id} would remove: ${s.playlists.length} playlists (${s.playlists.map((p) => p.name).join(', ') || 'none'}), ${s.liked} liked songs, ${s.albums} albums.`);
 if (!process.argv.includes('--apply')) { console.log('Dry run: nothing was changed. Add --apply to remove them.'); process.exit(0); }
 const token = await signIn({ clientId: need('TIDAL_CLIENT_ID'), redirectUri: process.env.TIDAL_REDIRECT_URI || 'http://127.0.0.1:8889/callback' });
-await undoReceipt(receipt, createTidalRemover({ token }), () => writeReceipts(receipts));
-console.log('Undone.');
+// The migration's progress forgets what was removed as it goes, so the moved-music check stays right even if
+// the undo is interrupted, and you can switch the same things again later.
+const PROGRESS = 'data/migration-progress.json';
+const syncProgress = async () => {
+  if (!existsSync(PROGRESS)) return;
+  const progress = forgetUndone(JSON.parse(await readFile(PROGRESS, 'utf8')), receipt);
+  await writeFile(PROGRESS, JSON.stringify(progress, null, 2));
+};
+await undoReceipt(receipt, createTidalRemover({ token }), async () => { await writeReceipts(receipts); await syncProgress(); });
+console.log('Undone. Run Switch again any time to add them back.');

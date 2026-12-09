@@ -86,3 +86,18 @@ test('parts an earlier switch finished are marked, unless they changed since', a
   assert.equal(out.albums.alreadyMoved, false); // nothing to add isn't "moved"
   assert.equal(markMoved(p(), progress, { likedSame: false }).liked.alreadyMoved, false);
 });
+
+test('after an undo, what it removed counts as not moved, so it can be switched again', async () => {
+  const { markMoved, hashIds } = await import('../../src/migrate-plan.js');
+  const { forgetUndone } = await import('../../src/tidal-undo.js');
+  const progress = {
+    playlists: { p1: { tidalId: 'pl1', batchesDone: 1, hash: hashIds(['t1']) }, p2: { tidalId: 'pl2', batchesDone: 1, hash: hashIds(['t2']) } },
+    liked: { batchesDone: 1 }, hashes: { liked: 'h' },
+  };
+  const receipt = { playlists: [{ targetId: 'pl1' }], liked: ['l1'], albums: [], undo: { playlistsDone: ['pl1'], liked: 1, albums: 0 } };
+  forgetUndone(progress, receipt);
+  const plan = markMoved({ playlists: [{ spotifyId: 'p1', targetIds: ['t1'] }, { spotifyId: 'p2', targetIds: ['t2'] }], liked: { targetIds: ['l1'] }, albums: { targetIds: [] } }, progress, { likedSame: progress.hashes.liked === 'h' });
+  assert.deepEqual(plan.playlists.map((p) => p.alreadyMoved), [false, true]); // p1 was undone, p2 wasn't touched
+  assert.equal(plan.liked.alreadyMoved, false);
+  assert.equal(progress.playlists.p1, undefined); // the next switch creates it again rather than adding to a deleted one
+});
