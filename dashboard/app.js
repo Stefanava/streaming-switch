@@ -116,7 +116,7 @@ function renderPlatforms() {
     return fact?.source ? el('div', {}, `${shown} `, link()) : shown;
   };
   const table = el('table', {},
-    el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, 'Platform'), ...factors.factors.map((f) => el('th', { scope: 'col' }, f.label)), el('th', { scope: 'col' }, 'Notes (sourced)'))),
+    el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, 'Platform'), ...factors.factors.map((f) => el('th', { scope: 'col' }, f.heading ?? f.label)), el('th', { scope: 'col' }, 'Notes (sourced)'))),
     el('tbody', {}, ...rows.map((p) => el('tr', {},
       el('td', { class: 'name' }, el('strong', {}, p.name), p.id === targetId() ? el('div', {}, el('a', { href: '#music', class: 'check-link', onclick: () => store.set('checked', targetId()) }, 'Check my music'))
         : el('div', { class: 'note' }, p.isSource ? 'Your current library' : p.apiNote ? `Music check not available yet. ${p.apiNote}` : 'Music check not available yet')),
@@ -126,7 +126,7 @@ function renderPlatforms() {
   const noteList = (p) => (p.notes?.length ? p.notes.map((n) => el('div', {}, `${n.text} `, el('a', { href: n.source, target: '_blank', rel: 'noopener' }, `source, checked ${n.checked}`))) : el('span', { class: 'unknown' }, 'not yet researched'));
   const current = source ? el('div', { class: 'current' },
     el('h3', {}, `${source.name} `, el('span', { class: 'note' }, 'your current platform, to compare against')),
-    el('dl', {}, ...factors.factors.filter((f) => !f.fromResults).flatMap((f) => [el('dt', {}, f.label), el('dd', {}, fmt(source, f))]), el('dt', {}, 'Notes (sourced)'), el('dd', {}, noteList(source)))) : '';
+    el('dl', {}, ...factors.factors.filter((f) => !f.fromResults).flatMap((f) => [el('dt', {}, f.heading ?? f.label), el('dd', {}, fmt(source, f))]), el('dt', {}, 'Notes (sourced)'), el('dd', {}, noteList(source)))) : '';
   $('#platform-table').replaceChildren(current, table);
 }
 

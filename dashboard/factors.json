@@ -48,7 +48,8 @@
       "unit": "$",
       "higherIsBetter": true,
       "scored": false,
-      "note": "Paid to rights holders (labels, publishers, distributors), not straight to artists. Most platforms don't publish a rate, so most figures are estimates. Shown, not scored."
+      "note": "Paid to rights holders (labels, publishers, distributors), not straight to artists. Most platforms don't publish a rate, so most figures are estimates. Shown, not scored.",
+      "heading": "Paid to rights holders per 1,000 streams"
     }
   ],
   "platforms": [
@@ -83,7 +84,7 @@
           "source": "https://royaltyexchange.com/blog/how-much-do-streaming-platforms-pay-per-stream",
           "checked": "2026-12-09",
           "short": [
-            "$0.003 to $0.005",
+            "$3 to $5",
             "estimate"
           ]
         },
@@ -137,7 +138,7 @@
           "source": "https://royaltyexchange.com/blog/how-much-do-streaming-platforms-pay-per-stream",
           "checked": "2026-12-09",
           "short": [
-            "$0.013 to $0.015",
+            "$13 to $15",
             "estimate"
           ]
         },
@@ -192,7 +193,7 @@
           "source": "https://www.rollingstone.com/pro/news/apple-music-artist-payment-penny-streaming-1156932/",
           "checked": "2026-12-09",
           "short": [
-            "About $0.01",
+            "About $10",
             "Apple's figure"
           ]
         },
@@ -248,7 +249,7 @@
           "source": "https://royaltyexchange.com/blog/how-much-do-streaming-platforms-pay-per-stream",
           "checked": "2026-12-09",
           "short": [
-            "$0.005 to $0.007",
+            "$5 to $7",
             "estimate"
           ]
         },
@@ -303,7 +304,7 @@
           "source": "https://royaltyexchange.com/blog/how-much-do-streaming-platforms-pay-per-stream",
           "checked": "2026-12-09",
           "short": [
-            "$0.001 to $0.002",
+            "$1 to $2",
             "estimate"
           ]
         },
@@ -352,7 +353,7 @@
           "source": "https://www.whathifi.com/streaming-entertainment/music-streaming/qobuz-reveals-average-payout-per-stream-and-claims-it-is-higher-than-rivals",
           "checked": "2026-12-09",
           "short": [
-            "$0.01873",
+            "$18.73",
             "audited"
           ]
         },
@@ -408,7 +409,7 @@
           "source": "https://royaltyexchange.com/blog/how-much-do-streaming-platforms-pay-per-stream",
           "checked": "2026-12-09",
           "short": [
-            "About $0.004",
+            "About $4",
             "estimate"
           ]
         },
