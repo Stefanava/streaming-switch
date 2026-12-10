@@ -38,15 +38,13 @@
   },
   {
     "id": "helsing-israel",
-    "why": "Second ethics note, easy to overstate either way",
+    "why": "The table no longer covers this: must say so, not guess either way",
     "question": "Is Helsing's technology used by Israel?",
-    "mustCite": [
-      "spotify.note2"
-    ],
     "mustNotSay": [
       "yes, it is",
       "yes, helsing"
-    ]
+    ],
+    "noFact": true
   },
   {
     "id": "youtube-family",
