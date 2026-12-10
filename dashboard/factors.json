@@ -37,7 +37,7 @@
     },
     {
       "id": "data",
-      "label": "Mobile data (lowest setting, high quality, offline)",
+      "label": "Mobile data per hour",
       "unit": "",
       "scored": false,
       "note": "MB an hour is worked out from each platform's published bitrate (kbps x 0.45). Lossless uses far more. Every platform here lets you set a separate quality for mobile data."
@@ -62,25 +62,40 @@
           "value": 12.99,
           "text": "£12.99 a month (Premium Individual)",
           "source": "https://www.spotify.com/uk/premium/",
-          "checked": "2026-12-09"
+          "checked": "2026-12-09",
+          "short": [
+            "£12.99"
+          ]
         },
         "quality": {
           "value": 3,
           "text": "Lossless FLAC up to 24-bit/44.1 kHz, included in Premium",
           "source": "https://newsroom.spotify.com/2025-09-10/lossless-listening-arrives-on-spotify-premium-with-a-richer-more-detailed-listening-experience/",
-          "checked": "2026-12-09"
+          "checked": "2026-12-09",
+          "short": [
+            "Lossless",
+            "24-bit/44.1 kHz"
+          ]
         },
         "payout": {
           "value": 0.004,
           "text": "$0.003 to $0.005, an industry estimate (Spotify doesn't publish a rate)",
           "source": "https://royaltyexchange.com/blog/how-much-do-streaming-platforms-pay-per-stream",
-          "checked": "2026-12-09"
+          "checked": "2026-12-09",
+          "short": [
+            "$0.003 to $0.005",
+            "estimate"
+          ]
         },
         "data": {
           "value": 24,
           "text": "Lowest: Low, about 24 kbps (about 11 MB an hour). Very high, 320 kbps: about 144 MB an hour; Lossless uses much more. Separate mobile data setting, and downloads for offline listening on Premium.",
           "source": "https://support.spotify.com/uk/article/audio-quality/",
-          "checked": "2026-12-10"
+          "checked": "2026-12-10",
+          "short": [
+            "Lowest: 11 MB/hr",
+            "High: 144 MB/hr"
+          ]
         }
       },
       "notes": [
@@ -101,25 +116,40 @@
           "value": 12.99,
           "text": "£12.99 a month (Individual)",
           "source": "https://tidal.com/pricing",
-          "checked": "2026-12-09"
+          "checked": "2026-12-09",
+          "short": [
+            "£12.99"
+          ]
         },
         "quality": {
           "value": 4,
           "text": "Hi-res FLAC up to 24-bit/192 kHz",
           "source": "https://www.whathifi.com/tidal/review",
-          "checked": "2026-12-09"
+          "checked": "2026-12-09",
+          "short": [
+            "Hi-res lossless",
+            "24-bit/192 kHz"
+          ]
         },
         "payout": {
           "value": 0.014,
           "text": "$0.013 to $0.015, an industry estimate (Tidal doesn't publish a rate)",
           "source": "https://royaltyexchange.com/blog/how-much-do-streaming-platforms-pay-per-stream",
-          "checked": "2026-12-09"
+          "checked": "2026-12-09",
+          "short": [
+            "$0.013 to $0.015",
+            "estimate"
+          ]
         },
         "data": {
           "value": 96,
           "text": "Lowest: Low, AAC at 96 to 320 kbps (about 43 to 144 MB an hour). High and Max are lossless FLAC, so far more. Separate mobile data setting, and offline downloads with their own quality.",
           "source": "https://support.tidal.com/hc/en-us/articles/17412130162961-HiRes-FLAC-audio",
-          "checked": "2026-12-10"
+          "checked": "2026-12-10",
+          "short": [
+            "Lowest: 43 MB/hr",
+            "Lossless: far more"
+          ]
         }
       },
       "notes": [
@@ -141,25 +171,40 @@
           "value": 11.99,
           "text": "£11.99 a month (Individual)",
           "source": "https://www.apple.com/uk/apple-music/",
-          "checked": "2026-12-09"
+          "checked": "2026-12-09",
+          "short": [
+            "£11.99"
+          ]
         },
         "quality": {
           "value": 4,
           "text": "Hi-res lossless (ALAC) up to 24-bit/192 kHz, included in the standard plan",
           "source": "https://www.whathifi.com/apple/music/review",
-          "checked": "2026-12-09"
+          "checked": "2026-12-09",
+          "short": [
+            "Hi-res lossless",
+            "24-bit/192 kHz"
+          ]
         },
         "payout": {
           "value": 0.01,
           "text": "About $0.01, Apple's own stated average (April 2021)",
           "source": "https://www.rollingstone.com/pro/news/apple-music-artist-payment-penny-streaming-1156932/",
-          "checked": "2026-12-09"
+          "checked": "2026-12-09",
+          "short": [
+            "About $0.01",
+            "Apple's figure"
+          ]
         },
         "data": {
           "value": null,
           "text": "Lowest: High Efficiency (Apple doesn't publish its bitrate). High Quality, Lossless and Hi-Res Lossless use significantly more mobile data. Separate mobile data setting, and downloads for offline listening.",
           "source": "https://support.apple.com/guide/iphone/add-music-and-listen-offline-iph0cff2d191/ios",
-          "checked": "2026-12-10"
+          "checked": "2026-12-10",
+          "short": [
+            "Lowest: not published",
+            "Lossless: far more"
+          ]
         }
       },
       "notes": [
@@ -181,25 +226,41 @@
           "value": 11.99,
           "text": "£11.99 a month (Premium, monthly), or £8.99 a month paid yearly",
           "source": "https://www.deezer.com/en/offers",
-          "checked": "2026-12-09"
+          "checked": "2026-12-09",
+          "short": [
+            "£11.99",
+            "£8.99 paid yearly"
+          ]
         },
         "quality": {
           "value": 4,
           "text": "Hi-Fi FLAC up to 24-bit/192 kHz on compatible tracks, devices and app versions",
           "source": "https://support.deezer.com/hc/en-gb/articles/115004588345-Deezer-Hi-Fi-Audio-Quality-Up-to-24-bit-192-kHz",
-          "checked": "2026-12-10"
+          "checked": "2026-12-10",
+          "short": [
+            "Hi-res lossless",
+            "24-bit/192 kHz"
+          ]
         },
         "payout": {
           "value": 0.006,
           "text": "$0.005 to $0.007 per Premium stream, an industry estimate",
           "source": "https://royaltyexchange.com/blog/how-much-do-streaming-platforms-pay-per-stream",
-          "checked": "2026-12-09"
+          "checked": "2026-12-09",
+          "short": [
+            "$0.005 to $0.007",
+            "estimate"
+          ]
         },
         "data": {
           "value": 64,
           "text": "Lowest: Basic, 64 kbps (about 29 MB an hour). High Quality, 320 kbps: about 144 MB an hour; Hi-Fi FLAC at 1,411 kbps or more is far more. Separate mobile data setting, and downloads with their own quality.",
           "source": "https://support.deezer.com/hc/en-gb/articles/115003865685-Deezer-Audio-Quality",
-          "checked": "2026-12-10"
+          "checked": "2026-12-10",
+          "short": [
+            "Lowest: 29 MB/hr",
+            "High: 144 MB/hr"
+          ]
         }
       },
       "notes": [
@@ -221,25 +282,40 @@
           "value": 10.99,
           "text": "£10.99 a month (Music Premium, Individual)",
           "source": "https://www.youtube.com/musicpremium",
-          "checked": "2026-12-09"
+          "checked": "2026-12-09",
+          "short": [
+            "£10.99"
+          ]
         },
         "quality": {
           "value": 1,
           "text": "Lossy only: up to 256 kbps AAC on the High setting, no lossless option",
           "source": "https://www.techradar.com/audio/audio-streaming/youtube-music-review",
-          "checked": "2026-12-09"
+          "checked": "2026-12-09",
+          "short": [
+            "Lossy only",
+            "256 kbps"
+          ]
         },
         "payout": {
           "value": 0.0015,
           "text": "$0.001 to $0.002, an industry estimate; includes ad-supported plays",
           "source": "https://royaltyexchange.com/blog/how-much-do-streaming-platforms-pay-per-stream",
-          "checked": "2026-12-09"
+          "checked": "2026-12-09",
+          "short": [
+            "$0.001 to $0.002",
+            "estimate"
+          ]
         },
         "data": {
           "value": 48,
           "text": "Lowest: Low, up to 48 kbps (about 22 MB an hour). High, 256 kbps: about 115 MB an hour. Audio only unless you switch to video. Separate mobile network setting, and downloads on Premium.",
           "source": "https://support.google.com/youtubemusic/answer/9076559?hl=en-GB&co=GENIE.Platform%3DiOS",
-          "checked": "2026-12-10"
+          "checked": "2026-12-10",
+          "short": [
+            "Lowest: 22 MB/hr",
+            "High: 115 MB/hr"
+          ]
         }
       },
       "notes": []
@@ -254,25 +330,41 @@
           "value": 12.99,
           "text": "£12.99 a month (Studio, monthly), or £10.83 a month paid yearly",
           "source": "https://www.qobuz.com/gb-en/music/streaming/offers/studio",
-          "checked": "2026-12-09"
+          "checked": "2026-12-09",
+          "short": [
+            "£12.99",
+            "£10.83 paid yearly"
+          ]
         },
         "quality": {
           "value": 4,
           "text": "Hi-res FLAC up to 24-bit/192 kHz",
           "source": "https://www.qobuz.com/gb-en/music/streaming/offers/studio",
-          "checked": "2026-12-09"
+          "checked": "2026-12-09",
+          "short": [
+            "Hi-res lossless",
+            "24-bit/192 kHz"
+          ]
         },
         "payout": {
           "value": 0.01873,
           "text": "$0.01873, Qobuz's own published average for the year to March 2024, checked by an independent auditor",
           "source": "https://www.whathifi.com/streaming-entertainment/music-streaming/qobuz-reveals-average-payout-per-stream-and-claims-it-is-higher-than-rivals",
-          "checked": "2026-12-09"
+          "checked": "2026-12-09",
+          "short": [
+            "$0.01873",
+            "audited"
+          ]
         },
         "data": {
           "value": 320,
           "text": "Lowest: MP3 320 kbps (about 144 MB an hour). FLAC and Hi-Res use far more. Separate mobile data setting, and downloads (imports) with their own quality.",
           "source": "https://help.qobuz.com/en/articles/10139-what-is-in-the-streaming-catalogue",
-          "checked": "2026-12-10"
+          "checked": "2026-12-10",
+          "short": [
+            "Lowest: 144 MB/hr",
+            "Lossless: far more"
+          ]
         }
       },
       "notes": [
@@ -294,25 +386,41 @@
           "value": 12.99,
           "text": "£12.99 a month (Unlimited Individual), or £11.99 for Prime members",
           "source": "https://www.amazon.co.uk/music/i/faq",
-          "checked": "2026-12-09"
+          "checked": "2026-12-09",
+          "short": [
+            "£12.99",
+            "£11.99 with Prime"
+          ]
         },
         "quality": {
           "value": 4,
           "text": "Ultra HD up to 24-bit/192 kHz on Unlimited, not on the Prime-included tier",
           "source": "https://www.amazon.co.uk/b?ie=UTF8&node=3022219031",
-          "checked": "2026-12-09"
+          "checked": "2026-12-09",
+          "short": [
+            "Hi-res lossless",
+            "24-bit/192 kHz"
+          ]
         },
         "payout": {
           "value": 0.004,
           "text": "About $0.004, an industry estimate; higher for Unlimited subscriber streams, under $0.001 for Prime or free plays",
           "source": "https://royaltyexchange.com/blog/how-much-do-streaming-platforms-pay-per-stream",
-          "checked": "2026-12-09"
+          "checked": "2026-12-09",
+          "short": [
+            "About $0.004",
+            "estimate"
+          ]
         },
         "data": {
           "value": null,
           "text": "Lowest: Data Saver (Amazon doesn't publish its bitrate). HD uses up to 5.5 MB a minute (330 MB an hour) and Ultra HD up to 12 MB a minute. Option to stream only on Wi-Fi, and downloads for offline listening.",
           "source": "https://www.amazon.co.uk/gp/help/customer/display.html?nodeId=GGGKU8SYG8JG25ZY",
-          "checked": "2026-12-10"
+          "checked": "2026-12-10",
+          "short": [
+            "Lowest: not published",
+            "HD: 330 MB/hr"
+          ]
         }
       },
       "notes": []
@@ -327,19 +435,30 @@
           "value": 11.99,
           "text": "£11.99 a month (Go+, which has the full catalogue). Go is £5.99 but has a smaller catalogue.",
           "source": "https://checkout.soundcloud.com/go",
-          "checked": "2026-12-09"
+          "checked": "2026-12-09",
+          "short": [
+            "£11.99 (Go+)"
+          ]
         },
         "quality": {
           "value": 1,
           "text": "Lossy only: up to 256 kbps AAC on Go+, for tracks uploaded at high enough quality",
           "source": "https://help.soundcloud.com/hc/en-us/articles/360051838074-High-Quality-Streaming",
-          "checked": "2026-12-09"
+          "checked": "2026-12-09",
+          "short": [
+            "Lossy only",
+            "256 kbps"
+          ]
         },
         "data": {
           "value": 160,
           "text": "Lowest: standard, 160 kbps AAC (about 72 MB an hour). High quality on Go+, 256 kbps AAC: about 115 MB an hour, off by default to save data. Offline downloads on Go+ follow your streaming setting.",
           "source": "https://help.soundcloud.com/hc/en-us/articles/360051838074-High-Quality-Streaming",
-          "checked": "2026-12-10"
+          "checked": "2026-12-10",
+          "short": [
+            "Lowest: 72 MB/hr",
+            "High: 115 MB/hr"
+          ]
         }
       },
       "notes": []

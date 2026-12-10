@@ -110,7 +110,10 @@ function renderPlatforms() {
     if (v === null) return el('span', { class: 'unknown' }, f.fromResults ? 'not checked' : 'not researched');
     const fact = p.values?.[f.id];
     const shown = fact?.text ?? (f.levels?.[v] ?? `${f.unit === '£' ? '£' : ''}${v}${f.unit === '%' ? '%' : ''}`);
-    return fact?.source ? el('div', {}, `${shown} `, el('a', { href: fact.source, target: '_blank', rel: 'noopener' }, `source, checked ${fact.checked}`)) : shown;
+    const link = () => el('a', { href: fact.source, target: '_blank', rel: 'noopener' }, `source, checked ${fact.checked}`);
+    // Long facts show a short summary, with the full wording and source one click away.
+    if (fact?.short) return el('div', { class: 'short-fact' }, ...fact.short.map((line) => el('div', {}, line)), el('details', {}, el('summary', {}, 'Details'), el('p', {}, `${shown} `, link())));
+    return fact?.source ? el('div', {}, `${shown} `, link()) : shown;
   };
   const table = el('table', {},
     el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, 'Platform'), ...factors.factors.map((f) => el('th', { scope: 'col' }, f.label)), el('th', { scope: 'col' }, 'Notes (sourced)'))),
