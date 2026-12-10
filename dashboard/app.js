@@ -96,7 +96,8 @@ function renderMissing() {
 // Platforms: facts with sources, side by side. No scores or weights: you weigh them up yourself.
 function valueFor(p, f) {
   if (f.fromResults) return p.isSource ? 100 : p.id === targetId() ? pct(kept(), results.total) : null;
-  return p.values?.[f.id]?.value ?? p.values?.[f.id] ?? null;
+  const fact = p.values?.[f.id];
+  return fact?.value ?? fact?.text ?? fact ?? null; // some facts are text only, such as an unpublished bitrate
 }
 const coverageFactor = factors.factors.find((f) => f.fromResults);
 
