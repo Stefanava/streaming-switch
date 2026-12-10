@@ -115,12 +115,18 @@ export function numbersIn(text) {
 }
 
 // A number is supported if a cited fact has it, or it is the difference between two cited numbers
-// (so "£1 cheaper" from £11.99 and £12.99 is fine, but a made-up price is not).
+// (so "£1 cheaper" from £11.99 and £12.99 is fine, but a made-up price is not), or a cited number
+// rounded to at least 2 significant figures (so "$0.019" from $0.01873 is fine, but "0" or "20" is not).
 export function unsupported(answerNumbers, factNumbers) {
   const known = new Set(factNumbers);
   const nums = factNumbers.map(Number);
   for (const a of nums) for (const b of nums) if (a > b) known.add(String(Math.round((a - b) * 100) / 100));
-  return answerNumbers.filter((n) => !known.has(n));
+  const rounded = (n) => nums.some((f) => {
+    const decimals = (n.split('.')[1] ?? '').length;
+    const sigFigs = n.replace('.', '').replace(/^0+/, '').length;
+    return decimals > 0 && sigFigs >= 2 && Number(f.toFixed(decimals)) === Number(n);
+  });
+  return answerNumbers.filter((n) => !known.has(n) && !rounded(n));
 }
 
 export function createClient() {

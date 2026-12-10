@@ -87,3 +87,9 @@ test('dates and simple differences between cited numbers are not flagged', () =>
   const r = readResponse(response('Spotify is £1.99 a month dearer, checked on 9 December 2026.', [[0, 2]]), facts);
   assert.deepEqual(r.unsupportedNumbers, []);
 });
+
+test('a cited number rounded to 2 or more significant figures is supported, a coarser one is not', async () => {
+  const { unsupported } = await import('../../src/qa.js');
+  assert.deepEqual(unsupported(['0.019', '0.0187'], ['0.01873']), []);
+  assert.deepEqual(unsupported(['0.02', '0', '20'], ['0.01873', '19.6']), ['0.02', '0', '20']);
+});
