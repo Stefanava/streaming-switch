@@ -1,5 +1,5 @@
 // Streaming Switch dashboard. Plain JavaScript, no build step.
-import { scorePlatforms, MIN_VALUES } from './score.js';
+import { sortPlatforms } from './score.js';
 const $ = (s) => document.querySelector(s);
 const el = (tag, attrs = {}, ...kids) => {
   const n = document.createElement(tag);
@@ -93,28 +93,15 @@ function renderMissing() {
   $('#missing-list').replaceChildren(...results.results.filter((r) => effectiveGrade(r) === 'missing').map((r) => el('li', {}, ...trackLabel(r), r.reason && r.reason !== 'Not found' ? el('div', { class: 'meta' }, r.reason) : '')));
 }
 
-// Platforms: facts with sources, optional ranking from the user's own weights
-const weights = store.get('weights', Object.fromEntries(factors.factors.map((f) => [f.id, 5])));
-const excluded = store.get('excluded', {});
-
+// Platforms: facts with sources, side by side. No scores or weights: you weigh them up yourself.
 function valueFor(p, f) {
   if (f.fromResults) return p.isSource ? 100 : p.id === targetId() ? pct(kept(), results.total) : null;
   return p.values?.[f.id]?.value ?? p.values?.[f.id] ?? null;
 }
-const scores = () => scorePlatforms(factors.platforms, factors.factors, weights, valueFor);
-
-function renderWeights() {
-  $('#weights').replaceChildren(...factors.factors.filter((f) => f.scored !== false).map((f) =>
-    el('label', {}, `${f.label}: ${weights[f.id]}`, el('input', { type: 'range', min: 0, max: 10, value: weights[f.id], oninput: (e) => { weights[f.id] = +e.target.value; store.set('weights', weights); renderWeights(); renderPlatforms(); } }))));
-  $('#weights').hidden = !$('#ranking-on').checked;
-}
-$('#ranking-on').addEventListener('change', () => { renderWeights(); renderPlatforms(); });
+const coverageFactor = factors.factors.find((f) => f.fromResults);
 
 function renderPlatforms() {
-  const ranking = $('#ranking-on').checked;
-  const sc = scores();
-  const rows = [...factors.platforms].filter((p) => !(ranking && excluded[p.id]));
-  if (ranking) rows.sort((a, b) => (sc[b.id].score ?? -1) - (sc[a.id].score ?? -1));
+  const rows = sortPlatforms(factors.platforms, { coverage: (p) => (p.isSource ? null : valueFor(p, coverageFactor)), price: (p) => p.values?.price?.value ?? p.values?.price ?? null });
   const fmt = (p, f) => {
     const v = valueFor(p, f);
     if (v === null) return el('span', { class: 'unknown' }, f.fromResults ? 'not checked' : 'not researched');
@@ -123,22 +110,17 @@ function renderPlatforms() {
     return fact?.source ? el('div', {}, `${shown} `, el('a', { href: fact.source, target: '_blank', rel: 'noopener' }, `source, checked ${fact.checked}`)) : shown;
   };
   const table = el('table', {},
-    el('thead', {}, el('tr', {}, el('th', {}, 'Platform'), ranking ? el('th', {}, 'Your score') : '', ...factors.factors.map((f) => el('th', {}, f.label)), el('th', {}, 'Notes (sourced)'), ranking ? el('th', {}, 'Rule out') : '')),
+    el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, 'Platform'), ...factors.factors.map((f) => el('th', { scope: 'col' }, f.label)), el('th', { scope: 'col' }, 'Notes (sourced)'))),
     el('tbody', {}, ...rows.map((p) => el('tr', {},
       el('td', { class: 'name' }, el('strong', {}, p.name), p.id === targetId() ? el('div', {}, el('a', { href: '#music', class: 'check-link', onclick: () => store.set('checked', targetId()) }, 'Check my music'))
         : el('div', { class: 'note' }, p.isSource ? 'Your current library' : p.apiNote ? `Music check not available yet. ${p.apiNote}` : 'Music check not available yet')),
-      ranking ? el('td', { class: 'score' }, sc[p.id].score === null ? el('span', { class: 'unknown' }, 'not enough data') : String(sc[p.id].score)) : '',
       ...factors.factors.map((f) => el('td', {}, fmt(p, f))),
       el('td', { class: 'notes' }, p.notes?.length ? p.notes.map((n) => el('div', {}, `${n.text} `, el('a', { href: n.source, target: '_blank', rel: 'noopener' }, `source, checked ${n.checked}`))) : el('span', { class: 'unknown' }, 'not yet researched')),
-      ranking ? el('td', {}, el('input', { type: 'checkbox', 'aria-label': `Rule out ${p.name}`, onchange: () => { excluded[p.id] = true; store.set('excluded', excluded); renderPlatforms(); } })) : '',
     ))));
-  const cleared = Object.keys(excluded).length && ranking ? el('button', { onclick: () => { for (const k in excluded) delete excluded[k]; store.set('excluded', excluded); renderPlatforms(); } }, `Show ruled-out platforms (${Object.keys(excluded).length})`) : '';
-  const skipped = ranking ? Object.values(sc)[0]?.skipped ?? [] : [];
-  const skipNote = skipped.length ? el('p', { class: 'note' }, `Not in the score yet, because fewer than ${MIN_VALUES} platforms have a value: ${skipped.join(', ')}.`) : '';
-  $('#platform-table').replaceChildren(skipNote, table, cleared);
+  $('#platform-table').replaceChildren(table);
 }
 
-renderWeights(); renderReview(); renderAlbumReview(); renderMissing(); renderCoverage();
+renderReview(); renderAlbumReview(); renderMissing(); renderCoverage();
 for (const n of document.querySelectorAll('.target-name')) n.textContent = targetName();
 for (const n of document.querySelectorAll('.source-name')) n.textContent = sourceName();
 

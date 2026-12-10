@@ -11,9 +11,8 @@ First real run (9 Dec 2026), Stefan's library against Tidal: 1,394 unique tracks
 - Tidal changed its search API in mid-2026; the code uses the current `filter[query]` form.
 - Price and audio quality are researched for all 8 platforms (100%), checked 9 Dec 2026. All prices come from the platforms' own UK pages, read in a browser because several block automated checks. What Hi-Fi's figures for Tidal (about £11) and Deezer (£12) turned out to be out of date.
 - Payout per stream is shown but not scored: only Qobuz (audited) and Apple (its own 2021 statement) publish a figure. The other 5 are industry estimates from a single source.
-- Ranking still needs catalogue coverage, which is only checked for Tidal, so only Spotify and Tidal can get a score.
+- Music availability is only checked for Tidal, so the other platforms sort by price alone.
 - Spotify always shows 100% "your music available", because it's the source. That's correct (staying keeps everything) but it means coverage always favours staying.
-- The ranking leaves out any factor without a fixed scale until at least 3 platforms have a value, so for now it scores only coverage.
 
 - The first full run stopped part way: Tidal refuses a whole batch if any item is already in the collection. Fixed, and the resumed run finished without repeating anything.
 - The Q&A is built and unit tested with a fake model, but has not answered a real question yet: it needs an API key, then `npm run evals:qa -- --yes` to see how it does.

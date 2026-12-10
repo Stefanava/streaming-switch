@@ -16,7 +16,7 @@ flowchart LR
   compare --> results[data/results.json]
   results --> dashboard[Dashboard, static page]
   factors[dashboard/factors.json, sourced facts] --> dashboard
-  dashboard -->|review decisions, weights| browser[(Browser local storage)]
+  dashboard -->|review decisions| browser[(Browser local storage)]
   dashboard -->|saved as you choose, via serve.js| decisions[data/review-decisions.json]
   dashboard -->|question, via serve.js /ask| qa[src/qa.js: facts as a cited document, spend cap]
   qa -->|optional, paid| claude[Claude API]
@@ -30,7 +30,7 @@ flowchart LR
 
 - **Matching order:** ISRC lookup first (exact). If that fails, a text search for title and first artist, then grading on normalised title, artist overlap, version tags (live, remix, edit, acoustic, re-recording) and length within 3 seconds. Remasters and mono or stereo count as the same recording.
 - **Grades:** exact, likely, needs review, missing. Only "needs review" asks the user.
-- **Platform factors:** facts in `dashboard/factors.json`, each with a source URL and the date checked. The optional ranking (`dashboard/score.js`) puts each factor on a 0 to 1 scale, using a fixed scale where `factors.json` gives one (coverage 0 to 100%). Other factors are scaled between the lowest and highest known values, but only once at least 3 platforms have one, since with two the scores can only be 0 or 100. The user's sliders weight the result. Ethics notes are shown, never scored.
+- **Platform factors:** facts in `dashboard/factors.json`, each with a source URL and the date checked. There are no scores or weights (removed 10 Dec 2026: the person makes that judgement). `dashboard/score.js` only orders the table: current platform first, then platforms checked against your music by how much is available, then the rest, cheapest first within each.
 - **Migration:** `migrate-plan.js` works out what to add (pure, unit tested). `tidal-user.js` signs in with PKCE, caches the token in `data/`, and can only POST. `migrate-apply.js` runs the plan in batches of 50 and saves progress after each request. Saved albums are matched by barcode, then by a title and artist search graded in `album-match.js`; different editions go to the dashboard for review. See decision 4.
 - **Receipts and undo:** every `--apply` run saves a receipt (`receipts.js`) of what it added: new playlists, and only the liked songs and albums Tidal didn't already have. `tidal-undo.js` removes only what a receipt lists, and is the only module that can send DELETE. `undo.js` and the dashboard both preview before removing.
 - **Other platforms:** `targets.js` lists the platforms you can switch to and their compare, migrate and undo scripts; only Tidal so far, and it's the default. The dashboard, server, plan (`targetIds`) and receipts (`target`, `targetId`) take the platform from there or from `results.json`, so adding one means writing its scripts and listing it, not changing the rest.
