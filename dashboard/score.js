@@ -1,6 +1,6 @@
 // Orders the platforms table. No scores or weights: the facts are shown side by side and you judge them.
 //
-// The dashboard shows your current platform above the table instead (it has all your music by definition).
+// The dashboard pins your current platform as the first row instead (it has all your music by definition).
 // Order: your current platform first if given, then platforms whose catalogue was checked against your music, most of it available first,
 // then the ones not checked yet. Within each, cheapest first. Unknown prices go last.
 export function sortPlatforms(platforms, { coverage = () => null, price = () => null } = {}) {

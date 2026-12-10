@@ -115,19 +115,21 @@ function renderPlatforms() {
     if (fact?.short) return el('div', { class: 'short-fact' }, ...fact.short.map((line) => el('div', {}, line)), el('details', {}, el('summary', {}, 'Details'), el('p', {}, `${shown} `, link())));
     return fact?.source ? el('div', {}, `${shown} `, link()) : shown;
   };
+  const link = (n) => el('a', { href: n.source, target: '_blank', rel: 'noopener' }, `source, checked ${n.checked}`);
+  const noteList = (p) => (p.notes?.length
+    ? p.notes.map((n) => (n.short ? el('div', { class: 'short-fact' }, el('div', {}, n.short), el('details', {}, el('summary', {}, 'Details'), el('p', {}, `${n.text} `, link(n)))) : el('div', {}, `${n.text} `, link(n))))
+    : el('span', { class: 'unknown' }, 'not yet researched'));
+  const row = (p) => el('tr', p.isSource ? { class: 'current-row' } : {},
+    el('td', { class: 'name' }, el('strong', {}, p.name), p.id === targetId() ? el('div', {}, el('a', { href: '#music', class: 'check-link', onclick: () => store.set('checked', targetId()) }, 'Check my music'))
+      : el('div', { class: 'note' }, p.isSource ? 'Your current platform' : p.apiNote ? `Music check not available yet. ${p.apiNote}` : 'Music check not available yet')),
+    ...factors.factors.map((f) => el('td', {}, p.isSource && f.fromResults ? 'All (your library)' : fmt(p, f))),
+    el('td', { class: 'notes' }, noteList(p)));
+  // Your current platform is pinned as the first row, highlighted, so it lines up with the others.
   const table = el('table', {},
     el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, 'Platform'), ...factors.factors.map((f) => el('th', { scope: 'col' }, f.heading ?? f.label)), el('th', { scope: 'col' }, 'Notes (sourced)'))),
-    el('tbody', {}, ...rows.map((p) => el('tr', {},
-      el('td', { class: 'name' }, el('strong', {}, p.name), p.id === targetId() ? el('div', {}, el('a', { href: '#music', class: 'check-link', onclick: () => store.set('checked', targetId()) }, 'Check my music'))
-        : el('div', { class: 'note' }, p.isSource ? 'Your current library' : p.apiNote ? `Music check not available yet. ${p.apiNote}` : 'Music check not available yet')),
-      ...factors.factors.map((f) => el('td', {}, fmt(p, f))),
-      el('td', { class: 'notes' }, p.notes?.length ? p.notes.map((n) => el('div', {}, `${n.text} `, el('a', { href: n.source, target: '_blank', rel: 'noopener' }, `source, checked ${n.checked}`))) : el('span', { class: 'unknown' }, 'not yet researched')),
-    ))));
-  const noteList = (p) => (p.notes?.length ? p.notes.map((n) => el('div', {}, `${n.text} `, el('a', { href: n.source, target: '_blank', rel: 'noopener' }, `source, checked ${n.checked}`))) : el('span', { class: 'unknown' }, 'not yet researched'));
-  const current = source ? el('div', { class: 'current' },
-    el('h3', {}, `${source.name} `, el('span', { class: 'note' }, 'your current platform, to compare against')),
-    el('dl', {}, ...factors.factors.filter((f) => !f.fromResults).flatMap((f) => [el('dt', {}, f.heading ?? f.label), el('dd', {}, fmt(source, f))]), el('dt', {}, 'Notes (sourced)'), el('dd', {}, noteList(source)))) : '';
-  $('#platform-table').replaceChildren(current, table);
+    source ? el('tbody', { class: 'current-body' }, row(source)) : '',
+    el('tbody', {}, ...rows.map(row)));
+  $('#platform-table').replaceChildren(table);
 }
 
 renderReview(); renderAlbumReview(); renderMissing(); renderCoverage();

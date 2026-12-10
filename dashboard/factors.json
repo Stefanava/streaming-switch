@@ -104,7 +104,8 @@
           "topic": "Ownership and politics",
           "text": "CEO Daniel Ek's investment firm Prima Materia led a €600m funding round in Helsing, a German defence AI company he chairs (June 2025). Several artists removed their music in protest.",
           "source": "https://www.npr.org/2025/09/09/nx-s1-5522297/musicians-leaving-spotify-protest-hotline-tnt-king-gizzard-and-the-lizard-wizard",
-          "checked": "2026-12-08"
+          "checked": "2026-12-08",
+          "short": "CEO's firm invested in defence AI"
         }
       ]
     },
@@ -158,7 +159,8 @@
           "topic": "Ownership",
           "text": "Majority owned by Block (formerly Square), the payments company led by Jack Dorsey, since 2021. Jay-Z and other artists kept minority stakes.",
           "source": "https://squareup.com/us/en/press/tidal",
-          "checked": "2026-12-09"
+          "checked": "2026-12-09",
+          "short": "Majority owned by Block"
         }
       ]
     },
@@ -213,7 +215,8 @@
           "topic": "Artist pay",
           "text": "Told artists in 2021 that it pays about one cent per stream on average, roughly double Spotify's rate. The cent goes to rights holders, so artists usually get a share of it.",
           "source": "https://www.rollingstone.com/pro/news/apple-music-artist-payment-penny-streaming-1156932/",
-          "checked": "2026-12-09"
+          "checked": "2026-12-09",
+          "short": "Says it pays about 1 cent a stream"
         }
       ]
     },
@@ -269,7 +272,8 @@
           "topic": "AI-generated music",
           "text": "Tags fully AI-generated tracks and leaves fraudulent streams out of royalty payments. Says over half of new daily uploads were fully AI-generated in June 2026.",
           "source": "https://techcrunch.com/2026/07/21/music-streamer-deezer-says-more-than-50-of-daily-uploads-are-ai-generated/",
-          "checked": "2026-12-09"
+          "checked": "2026-12-09",
+          "short": "Tags AI-generated tracks"
         }
       ]
     },
@@ -373,7 +377,8 @@
           "topic": "Artist pay",
           "text": "The only platform found that publishes an audited average payout per stream. Says about 70% of its revenue goes to rights holders.",
           "source": "https://www.whathifi.com/streaming-entertainment/music-streaming/qobuz-reveals-average-payout-per-stream-and-claims-it-is-higher-than-rivals",
-          "checked": "2026-12-09"
+          "checked": "2026-12-09",
+          "short": "Publishes an audited payout"
         }
       ]
     },
