@@ -109,3 +109,7 @@ button[aria-busy="true"] { cursor:progress; }
 .undo-done { display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; background:var(--tint); border-radius:14px; padding:12px 16px; }
 .undo-done p { margin:0; font-size:14px; }
 #switch-more { align-self:flex-start; }
+.current { background:var(--tint); border-radius:14px; padding:16px; margin-bottom:12px; }
+.current h3 { margin:0 0 10px; } .current h3 .note { font:400 13px var(--text); }
+.current dl { display:grid; grid-template-columns:minmax(140px, max-content) 1fr; gap:6px 16px; margin:0; font-size:14px; }
+.current dt { color:var(--muted); } .current dd { margin:0; } .current dd a { font-size:12px; }

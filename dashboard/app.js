@@ -101,7 +101,9 @@ function valueFor(p, f) {
 const coverageFactor = factors.factors.find((f) => f.fromResults);
 
 function renderPlatforms() {
-  const rows = sortPlatforms(factors.platforms, { coverage: (p) => (p.isSource ? null : valueFor(p, coverageFactor)), price: (p) => p.values?.price?.value ?? p.values?.price ?? null });
+  // The platform you're switching from sits above the table to compare against, not in the sorted list.
+  const source = factors.platforms.find((p) => p.isSource);
+  const rows = sortPlatforms(factors.platforms.filter((p) => !p.isSource), { coverage: (p) => (p.isSource ? null : valueFor(p, coverageFactor)), price: (p) => p.values?.price?.value ?? p.values?.price ?? null });
   const fmt = (p, f) => {
     const v = valueFor(p, f);
     if (v === null) return el('span', { class: 'unknown' }, f.fromResults ? 'not checked' : 'not researched');
@@ -117,7 +119,11 @@ function renderPlatforms() {
       ...factors.factors.map((f) => el('td', {}, fmt(p, f))),
       el('td', { class: 'notes' }, p.notes?.length ? p.notes.map((n) => el('div', {}, `${n.text} `, el('a', { href: n.source, target: '_blank', rel: 'noopener' }, `source, checked ${n.checked}`))) : el('span', { class: 'unknown' }, 'not yet researched')),
     ))));
-  $('#platform-table').replaceChildren(table);
+  const noteList = (p) => (p.notes?.length ? p.notes.map((n) => el('div', {}, `${n.text} `, el('a', { href: n.source, target: '_blank', rel: 'noopener' }, `source, checked ${n.checked}`))) : el('span', { class: 'unknown' }, 'not yet researched'));
+  const current = source ? el('div', { class: 'current' },
+    el('h3', {}, `${source.name} `, el('span', { class: 'note' }, 'your current platform, to compare against')),
+    el('dl', {}, ...factors.factors.filter((f) => !f.fromResults).flatMap((f) => [el('dt', {}, f.label), el('dd', {}, fmt(source, f))]), el('dt', {}, 'Notes (sourced)'), el('dd', {}, noteList(source)))) : '';
+  $('#platform-table').replaceChildren(current, table);
 }
 
 renderReview(); renderAlbumReview(); renderMissing(); renderCoverage();

@@ -26,13 +26,15 @@ test('compare platforms is the first step and touches nothing', async ({ page })
   await expect(page.locator('[data-step="compare"]')).toHaveAttribute('aria-current', 'step');
   await page.goto('/#switch');
   await expect(page.locator('[data-step="compare"]')).toHaveAttribute('aria-current', 'step');
-  await expect(page.locator('#platform-table tbody tr')).toHaveCount(8);
+  await expect(page.locator('#platform-table tbody tr')).toHaveCount(7);
   // Payout figures are mostly estimates, so they're shown but have no weight slider.
   await expect(page.locator('#platform-table')).toContainText('an industry estimate');
   // No scores or weights: current platform first, then checked ones, then the rest by price.
   await expect(page.locator('#weights')).toHaveCount(0);
-  await expect(page.locator('#platform-table tbody tr').first()).toContainText('Spotify');
-  await expect(page.locator('#platform-table tbody tr').nth(1)).toContainText('Tidal');
+  // Your current platform is shown above the table to compare against, not ranked in it.
+  await expect(page.locator('#platform-table .current')).toContainText('Spotify');
+  expect(await page.locator('#platform-table tbody td.name strong').allTextContents()).not.toContain('Spotify');
+  await expect(page.locator('#platform-table tbody tr').first()).toContainText('Tidal');
   // Only the platform whose catalogue we can check offers a music check.
   await expect(page.getByRole('link', { name: 'Check my music' })).toHaveCount(1);
   await page.getByRole('link', { name: 'Check my music' }).click();
