@@ -13,6 +13,22 @@ Decide which music streaming platform suits you before you move: see what you'd 
 - **Cost:** nothing to run, except the optional Q&A (about 2p a question, hard cap £5 a month). See [docs/deploy-and-cost.md](docs/deploy-and-cost.md).
 - **Limitations and next steps:** see [docs/next-steps.md](docs/next-steps.md).
 
+## Screenshots
+
+Shown with the sample data that ships with the repo, so no real library is involved.
+
+**1. Compare platforms.** Sourced facts for 8 platforms, with your current one pinned at the top. Nothing here touches your accounts.
+
+![Compare platforms: a table of 8 streaming platforms with price, audio quality, mobile data, payouts and sourced notes](docs/screenshots/1-compare.png)
+
+**2. Your music.** How much of your library the chosen platform has, and the uncertain matches you decide on. Read-only.
+
+![Your music: the share of the library on Tidal, and a list of tracks where only another version exists, each with Close enough and Not the same buttons](docs/screenshots/2-your-music.png)
+
+**3. Switch.** A preview of exactly what would be added, which you can narrow down, before anything changes.
+
+![Switch: a preview of the playlists, liked songs and albums that would be added to Tidal, with a confirmation box before switching](docs/screenshots/3-switch.png)
+
 ## Run it
 
 ```bash
