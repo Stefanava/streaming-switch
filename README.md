@@ -29,6 +29,8 @@ Shown with the sample data that ships with the repo, so no real library is invol
 
 ![Switch: a preview of the playlists, liked songs and albums that would be added to Tidal, with a confirmation box before switching](docs/screenshots/3-switch.png)
 
+*Illustration built from the sample data. Sample mode does not produce a switch preview, so this one was put together for the screenshot.*
+
 ## Run it
 
 ```bash
