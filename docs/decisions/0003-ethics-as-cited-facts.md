@@ -14,3 +14,7 @@ Every ethics or platform claim is stored with a source link and a "last checked"
 ## Consequences
 
 The data file needs manual upkeep. Any later AI Q&A answers only from these sourced entries.
+
+## Updates
+
+- **10 Dec 2026:** the ranking and its weights were removed. The facts are shown side by side and users weigh them up themselves.

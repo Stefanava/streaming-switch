@@ -8,7 +8,7 @@ Decide which music streaming platform suits you before you move: see what you'd 
 - **Status:** first prototype, run on a real library: of 1,394 tracks, 1,334 (96%) matched Tidal exactly by ISRC, 28 (2%) likely, 7 need review and 25 (2%) are missing.
 - **Migration to Tidal:** copies owned playlists, liked songs and saved albums. Dry run by default, add-only, new playlists unlisted, resumable. Run on the same library on 9 Dec 2026 and read back from Tidal: 38 playlists with 853 of 867 tracks (98%), 660 of 681 liked songs (97%) and 138 of 144 albums (96%). See [decision 4](docs/decisions/0004-add-only-migration.md).
 - **Q&A:** ask questions in your own words on the dashboard or with `npm run ask`. Answers come only from the sourced facts, with a link to each source, and say so when there is no fact. Uses a paid model, capped at £5 a month. See [decision 5](docs/decisions/0005-qa-over-sourced-facts.md).
-- **Architecture:** local Node scripts and a static page, no server or database. See [docs/architecture.md](docs/architecture.md).
+- **Architecture:** local Node scripts and a dashboard on a small local server, no database or hosting. See [docs/architecture.md](docs/architecture.md).
 - **Key decisions:** Spotify and Tidal first, ethics as cited facts only, add-only migration, Q&A from sourced facts on a capped budget. See [docs/decisions/](docs/decisions/).
 - **Cost:** nothing to run, except the optional Q&A (about 2p a question, hard cap £5 a month). See [docs/deploy-and-cost.md](docs/deploy-and-cost.md).
 - **Limitations and next steps:** see [docs/next-steps.md](docs/next-steps.md).

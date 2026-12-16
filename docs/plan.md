@@ -1,5 +1,7 @@
 # Plan: first prototype
 
+_Written on 8 Dec 2026 and kept as it was. The project has since moved on: see the [README](../README.md) for what exists now._
+
 ## Goal
 
 Show, for Stefan's own Spotify library, what he'd keep, lose or need to check if he moved to Tidal, in a dashboard that also lets him weigh other factors.

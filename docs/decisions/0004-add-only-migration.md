@@ -1,7 +1,7 @@
 # 4. Migration to Tidal is add-only, dry run first
 
 - **Date:** 9 Dec 2026
-- **Status:** proposed (Stefan to review)
+- **Status:** accepted
 
 ## Context
 
@@ -21,3 +21,9 @@ Rejected: syncing (would need deletes), matching artists by name (too ambiguous 
 ## Consequences
 
 Running it twice is safe but won't remove anything the user later took out of Spotify. Barcodes alone found 92 of 144 albums (64%), often because Tidal has a different regional edition. The title and artist search brings that to 136 (94%), with 2 left for the user to review.
+
+## Updates
+
+- **9 Dec 2026:** both of those albums were accepted, so 138 of 144 (96%) were copied.
+- **9 Dec 2026:** undo was added. Copying is still add-only, but a separate module, `src/tidal-undo.js`, can send DELETE, and removes only what a switch's receipt lists.
+- **9 Dec 2026:** idempotency keys also include an id for each run. Tidal keeps keys for an hour, so without it, switching again soon after an undo created nothing.
